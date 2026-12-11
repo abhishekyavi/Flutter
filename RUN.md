@@ -1,4 +1,4 @@
-# Run the Flutter Application
+# Run the Registration App
 
 ## Start the app
 
