@@ -1,5 +1,5 @@
 name: hello_world
-description: A first Flutter and Dart app.
+description: A two-screen Flutter registration form app.
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -8,6 +8,11 @@ environment:
 
 dependencies:
   flutter:
+    sdk: flutter
+  material_ui: ^1.13.0
+
+dev_dependencies:
+  flutter_test:
     sdk: flutter
 
 flutter:
