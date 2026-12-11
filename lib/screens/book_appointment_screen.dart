@@ -62,10 +62,14 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
   // Appointments start tomorrow; the clinic is closed on Sundays.
   bool _isBookable(DateTime day) => day.weekday != DateTime.sunday;
 
+  // Calendar-day arithmetic; adding a 24h Duration drifts across DST changes.
+  DateTime _addDays(DateTime day, int days) =>
+      DateTime(day.year, day.month, day.day + days);
+
   DateTime get _firstBookableDay {
-    var day = _today.add(const Duration(days: 1));
+    var day = _addDays(_today, 1);
     while (!_isBookable(day)) {
-      day = day.add(const Duration(days: 1));
+      day = _addDays(day, 1);
     }
     return day;
   }
@@ -75,7 +79,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
       context: context,
       initialDate: _date ?? _firstBookableDay,
       firstDate: _firstBookableDay,
-      lastDate: _today.add(const Duration(days: _bookingWindowDays)),
+      lastDate: _addDays(_today, _bookingWindowDays),
       selectableDayPredicate: _isBookable,
       helpText: 'Select appointment date',
     );
