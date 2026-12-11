@@ -54,7 +54,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     if (email.isEmpty) {
       return null;
     }
-    final emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+    final emailPattern = RegExp(r'^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$');
     if (!emailPattern.hasMatch(email)) {
       return 'Please enter a valid email address';
     }

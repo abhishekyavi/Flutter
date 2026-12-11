@@ -24,6 +24,19 @@ void main() {
     expect(find.text('Age must be a whole number'), findsOneWidget);
   });
 
+  testWidgets('rejects an email with an empty domain label', (tester) async {
+    await tester.pumpWidget(const RegistrationApp());
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email (optional)'),
+      'asha@example..com',
+    );
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Register'));
+    await tester.pump();
+
+    expect(find.text('Please enter a valid email address'), findsOneWidget);
+  });
+
   testWidgets('submitting a valid form opens the details screen',
       (tester) async {
     await tester.pumpWidget(const RegistrationApp());
