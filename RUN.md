@@ -1,4 +1,4 @@
-# Run the Registration App
+# Run the Clinic Appointments App
 
 ## Start the app
 

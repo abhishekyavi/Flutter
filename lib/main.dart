@@ -4,18 +4,18 @@ import 'screens/registration_screen.dart';
 
 // Every Flutter app starts here. runApp displays the widget you pass to it.
 void main() {
-  runApp(const RegistrationApp());
+  runApp(const ClinicApp());
 }
 
-// The root widget configures the theme and shows the registration form  first.
-class RegistrationApp extends StatelessWidget {
-  const RegistrationApp({super.key});
+// The root widget configures the theme and starts with patient registration.
+class ClinicApp extends StatelessWidget {
+  const ClinicApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     // MaterialApp provides common app features such as themes and navigation.
     return MaterialApp(
-      title: 'Registration App',
+      title: 'Clinic Appointments',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
         useMaterial3: true,
