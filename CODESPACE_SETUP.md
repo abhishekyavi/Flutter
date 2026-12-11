@@ -66,7 +66,7 @@ The repository can only restore committed changes. Pull normally after returning
 git pull
 ```
 
-If work was committed locally but not pushed, push it before leaving:
+If work was committed locally but not pushed, push it before leaving :
 
 ```bash
 git push

@@ -7,7 +7,7 @@ void main() {
   runApp(const RegistrationApp());
 }
 
-// The root widget configures the theme and shows the registration form first.
+// The root widget configures the theme and shows the registration form  first.
 class RegistrationApp extends StatelessWidget {
   const RegistrationApp({super.key});
 
