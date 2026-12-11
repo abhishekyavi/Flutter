@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'details_screen.dart';
+import '../models/patient.dart';
+import 'book_appointment_screen.dart';
 
+// First screen: the patient registers before booking an appointment.
 // StatefulWidget is used because the form keeps track of what the user types.
 class RegistrationScreen extends StatefulWidget {
   const RegistrationScreen({super.key});
@@ -17,6 +19,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _ageController = TextEditingController();
+  final _phoneController = TextEditingController();
   final _emailController = TextEditingController();
   String? _gender;
 
@@ -24,6 +27,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   void dispose() {
     _nameController.dispose();
     _ageController.dispose();
+    _phoneController.dispose();
     _emailController.dispose();
     super.dispose();
   }
@@ -49,6 +53,17 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     return null;
   }
 
+  String? _validatePhone(String? value) {
+    final phone = value?.replaceAll(RegExp(r'[\s-]'), '') ?? '';
+    if (phone.isEmpty) {
+      return 'Please enter your phone number';
+    }
+    if (!RegExp(r'^\+?\d{10,15}$').hasMatch(phone)) {
+      return 'Please enter a valid phone number';
+    }
+    return null;
+  }
+
   String? _validateEmail(String? value) {
     final email = value?.trim() ?? '';
     if (email.isEmpty) {
@@ -69,11 +84,14 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => DetailsScreen(
-          name: _nameController.text.trim(),
-          age: int.parse(_ageController.text.trim()),
-          gender: _gender!,
-          email: email.isEmpty ? null : email,
+        builder: (_) => BookAppointmentScreen(
+          patient: Patient(
+            name: _nameController.text.trim(),
+            age: int.parse(_ageController.text.trim()),
+            gender: _gender!,
+            phone: _phoneController.text.trim(),
+            email: email.isEmpty ? null : email,
+          ),
         ),
       ),
     );
@@ -83,7 +101,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Register'),
+        title: const Text('Patient Registration'),
       ),
       body: Center(
         child: ConstrainedBox(
@@ -139,6 +157,18 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
+                    controller: _phoneController,
+                    decoration: const InputDecoration(
+                      labelText: 'Phone',
+                      prefixIcon: Icon(Icons.phone),
+                      border: OutlineInputBorder(),
+                    ),
+                    keyboardType: TextInputType.phone,
+                    textInputAction: TextInputAction.next,
+                    validator: _validatePhone,
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
                     controller: _emailController,
                     decoration: const InputDecoration(
                       labelText: 'Email (optional)',
@@ -156,7 +186,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                     ),
-                    child: const Text('Register'),
+                    child: const Text('Register & Book Appointment'),
                   ),
                 ],
               ),

@@ -1,5 +1,5 @@
 name: hello_world
-description: A two-screen Flutter registration form app.
+description: A doctor clinic app for patient registration and appointment booking.
 publish_to: 'none'
 version: 1.0.0+1
 
