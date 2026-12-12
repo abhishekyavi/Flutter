@@ -19,3 +19,32 @@ http://localhost:34381
 - `r` — hot reload
 - `R` — hot restart
 - `q` — stop the application
+
+## Handling new code pushes
+
+**You don't need to close the codespace.** When new code is pushed, follow these steps:
+
+### If code was pushed from outside the codespace:
+1. **Pull the changes:**
+   ```bash
+   git pull
+   ```
+
+2. **Restart based on what changed:**
+   - **No build/dependency changes?** → Just restart the app (hot reload or rerun)
+   - **Dependencies/pubspec.yaml changed?** → Run `flutter pub get` then restart
+   - **Native code changed?** → Clean and rebuild:
+     ```bash
+     flutter clean && flutter pub get && flutter run -d web-server --web-hostname 0.0.0.0 --web-port 34381
+     ```
+
+### If code is pushed from inside the codespace:
+Just push your code and keep developing. No restart needed unless you modified something that requires recompilation.
+
+### Restart strategies:
+
+| Change Type | Action |
+|---|---|
+| Dart code only | Hot reload (`r` in terminal) or hot restart (`R`) |
+| Assets/dependencies | `flutter pub get` then restart app |
+| Native code | `flutter clean && flutter pub get && flutter run` |
