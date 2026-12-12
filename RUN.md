@@ -1,4 +1,4 @@
-# Run the Clinic Appointments App
+# Run the CareWell Clinic demo app
 
 ## Start the app
 

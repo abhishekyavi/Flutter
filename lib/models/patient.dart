@@ -1,15 +1,21 @@
+import '../utils/formatters.dart';
+
 class Patient {
   const Patient({
     required this.name,
-    required this.age,
-    required this.gender,
     required this.phone,
-    this.email,
+    required this.email,
+    required this.dateOfBirth,
+    required this.gender,
   });
 
   final String name;
-  final int age;
-  final String gender;
   final String phone;
-  final String? email;
+  final String email;
+  final DateTime dateOfBirth;
+  final String gender;
+
+  String get firstName => name.trim().split(RegExp(r'\s+')).first;
+
+  String get initials => initialsOf(name);
 }
