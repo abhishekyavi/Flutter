@@ -1,45 +1,87 @@
-# CareWell Clinic (demo)
+# BrightSmile Dental Care (dentist demo)
 
-A polished Flutter demo of a clinic app, built to show doctors what patient
-sign-up and appointment booking could look like. **Demo only:** every doctor,
-patient, address and booking is fictional, nothing is sent to a server, and
-all data is lost when the app restarts.
+> **This is the `dentist-demo` branch.** It is a separate, long-lived version
+> of the app for a single dentist's practice and is **never merged into
+> `main`**. The multi-doctor CareWell Clinic version lives on `main`.
+
+A polished Flutter demo a dentist can show patients: learn about the
+practice, create an account, pick a dental service, book a visit and get a
+confirmation. **Demo only:** the dentist, practice, patients, prices,
+address and bookings are all fictional, nothing is sent to a server, and all
+data is lost when the app restarts.
 
 ## Screens
 
-1. **Welcome** — CareWell Clinic branding, value statement, *Get Started*.
-2. **Create Account** — name, phone, email, date of birth, gender and password,
-   with inline validation, a simulated 1-second sign-up and a
+| Welcome | Create account | Home | Services |
+| --- | --- | --- | --- |
+| ![Welcome](docs/screenshots/1_welcome.png) | ![Create account](docs/screenshots/2_create_account.png) | ![Home](docs/screenshots/3_home.png) | ![Services](docs/screenshots/3b_home_services.png) |
+
+| Dentist profile | Service detail | Book appointment | Confirmation |
+| --- | --- | --- | --- |
+| ![Dentist profile](docs/screenshots/4_dentist_profile.png) | ![Service detail](docs/screenshots/5_service_detail.png) | ![Booking](docs/screenshots/6_booking.png) | ![Confirmation](docs/screenshots/7_confirmation.png) |
+
+1. **Welcome** — BrightSmile branding with a tooth logo, "Gentle, modern
+   dental care", *Book a Visit* and *I already have an account* (both open
+   Create Account).
+2. **Create Account** — name, phone, email, date of birth, gender and
+   password, with inline validation, a simulated 1-second sign-up and a
    **Fill demo data** shortcut.
-3. **Find a Doctor & Book** — greeting, search, specialty chips and doctor
-   cards (experience, rating, fee, next available slot). Tapping a doctor
-   opens their profile with a 14-day date strip (Sundays closed), Morning /
-   Afternoon / Evening slots (some already booked), an optional reason and a
-   sticky *Confirm Booking* button.
-4. **Booking Confirmation** — animated check mark, booking ID (e.g.
-   `CW-2481`) and a ticket with doctor, date, time, clinic address, fee and
-   patient. *Add to Calendar* and *Get Directions* are demo-only.
+3. **Home** — greeting, a *Meet your dentist* card with the next free slot,
+   an upcoming appointment card after booking, a demo-only emergency banner,
+   and 10 dental services with search and category chips (General,
+   Cosmetic, Orthodontics, Surgery, Kids).
+4. **Dentist profile** — Dr. Ananya Kulkarni's experience, rating,
+   qualifications, languages, clinic hours, smile gallery and patient
+   testimonials.
+5. **Service detail** — what the treatment involves, duration, indicative
+   price range, "what to expect" steps, FAQs and *Book this service*.
+6. **Book appointment** — chosen service (with *Change*), first visit or
+   follow-up, a 14-day date strip (Sundays closed), Morning / Afternoon /
+   Evening slots (some already booked), an optional "Describe your concern"
+   field and a sticky *Confirm Booking* bar showing service, date and time.
+7. **Confirmation** — animated check, booking ID (e.g. `BS-2481`), a ticket
+   with service, dentist, date, time, duration, price, patient and address,
+   a *Before your visit* tips card, and demo-only *Add to Calendar* /
+   *Get Directions*.
 
 ## 1-minute demo script
 
-1. Tap **Get Started**.
+1. Tap **Book a Visit**.
 2. Tap **Fill demo data**, then **Create Account**.
-3. Tap a specialty chip such as **Cardiology**, then tap a doctor card.
-4. Pick a date and a free time slot (struck-through slots are already booked).
-5. Tap **Confirm Booking** to show the confirmation ticket.
-6. Tap **Back to Home**: the upcoming appointment now shows on the home
-   screen, and that slot is no longer bookable.
+3. Tap **View profile** on the dentist card to show credentials and
+   reviews, then go back.
+4. Tap the **Cosmetic** chip, then **Teeth Whitening** to show the details.
+5. Tap **Book this service**, then pick a date and a free time slot.
+6. Tap **Confirm Booking** to show the ticket and visit tips.
+7. Tap **Back to Home**: the upcoming appointment now shows, and that slot
+   can't be booked again.
+
+## What differs from the CareWell version on `main`
+
+- One fictional dentist instead of eight doctors; `Doctor` now holds
+  credentials, qualifications and languages instead of a specialty and fee.
+- New `DentalService` model and service catalogue; `Appointment` now stores
+  the service, visit type and concern.
+- New screens: dentist profile and service detail. The doctor detail page
+  became a booking page.
+- Booking IDs use `BS-####`; the price comes from the chosen service.
+- Calm blue dental palette, a custom-drawn tooth logo, emergency banner,
+  smile gallery, testimonials and pre-visit tips.
+- Reused unchanged: account form, `ClinicStore` slot rules, DST-safe date
+  logic, injectable clock, slot chips, transitions and the test approach.
 
 ## Project structure
 
 - `lib/main.dart` — app entry point; owns the in-memory `ClinicStore`
 - `lib/screens/` — `WelcomeScreen`, `CreateAccountScreen`, `HomeScreen`,
-  `DoctorDetailScreen`, `ConfirmationScreen`
-- `lib/models/` — `Patient`, `Doctor` (with `Specialty`) and `Appointment`
-- `lib/data/demo_data.dart` — all fictional doctors, slots and demo values
+  `DentistProfileScreen`, `ServiceDetailScreen`, `BookingScreen`,
+  `ConfirmationScreen`
+- `lib/models/` — `Patient`, `Doctor`, `DentalService` and `Appointment`
+- `lib/data/demo_data.dart` — the fictional dentist, practice, services,
+  slots, tips and demo values
 - `lib/state/clinic_store.dart` — registered patient, bookings and slot rules
 - `lib/theme/app_theme.dart` — colors, spacing and the Material 3 theme
-- `lib/widgets/` — doctor card, slot chip, primary button, section header
+- `lib/widgets/` — service card, tooth icon, slot chip, date tile, buttons
 - `assets/fonts/` — Poppins (SIL Open Font License, see `OFL.txt`)
 - `test/widget_test.dart` — widget tests for the full flow and layouts
 
@@ -57,6 +99,7 @@ flutter build web
 ## Run in Chrome
 
 ```bash
+git checkout dentist-demo
 flutter run -d chrome
 ```
 

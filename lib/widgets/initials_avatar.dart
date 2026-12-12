@@ -47,7 +47,7 @@ class InitialsAvatar extends StatelessWidget {
   }
 }
 
-/// A doctor's avatar; with [hero] it animates between the list and profile.
+/// The dentist's avatar; with [hero] it animates between home and profile.
 class DoctorAvatar extends StatelessWidget {
   const DoctorAvatar({
     super.key,
@@ -62,21 +62,20 @@ class DoctorAvatar extends StatelessWidget {
   final bool hero;
   final Color? borderColor;
 
-  static Object heroTag(Doctor doctor) => 'doctor-avatar-${doctor.id}';
+  static const heroTag = 'dentist-avatar';
 
   @override
   Widget build(BuildContext context) {
     final avatar = InitialsAvatar(
       initials: doctor.initials,
-      color: AppColors
-          .avatarPalette[(doctor.id - 1) % AppColors.avatarPalette.length],
+      color: AppColors.primary,
       size: size,
       borderColor: borderColor,
     );
     // The Material keeps text styled while the Hero flies in the overlay.
     return hero
         ? Hero(
-            tag: heroTag(doctor),
+            tag: heroTag,
             child: Material(type: MaterialType.transparency, child: avatar),
           )
         : avatar;

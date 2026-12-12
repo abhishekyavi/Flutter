@@ -87,8 +87,8 @@ class _ConfirmationScreenState extends State<ConfirmationScreen>
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'Your visit is booked. We will remind you a day '
-                            'before.',
+                            'Your visit with ${widget.appointment.doctor.name} '
+                            'is booked. We will remind you a day before.',
                             textAlign: TextAlign.center,
                             style: textTheme.bodyMedium,
                           ),
@@ -115,6 +115,8 @@ class _ConfirmationScreenState extends State<ConfirmationScreen>
                           ),
                           const SizedBox(height: AppSpacing.lg),
                           _TicketCard(appointment: widget.appointment),
+                          const SizedBox(height: AppSpacing.md),
+                          const _TipsCard(),
                           const SizedBox(height: AppSpacing.lg),
                           Row(
                             children: [
@@ -274,10 +276,8 @@ class _TicketCard extends StatelessWidget {
                     children: [
                       Text(doctor.name, style: textTheme.titleMedium),
                       Text(
-                        doctor.specialty.title,
+                        doctor.credentials,
                         style: textTheme.bodySmall,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
@@ -308,6 +308,12 @@ class _TicketCard extends StatelessWidget {
             padding: const EdgeInsets.all(20),
             child: Column(
               children: [
+                _InfoTile(
+                  icon: Icons.medical_services_outlined,
+                  label: 'Service',
+                  value: appointment.service.name,
+                ),
+                const SizedBox(height: AppSpacing.md),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -336,6 +342,28 @@ class _TicketCard extends StatelessWidget {
                     Expanded(
                       flex: 3,
                       child: _InfoTile(
+                        icon: Icons.schedule_rounded,
+                        label: 'Duration',
+                        value: appointment.service.durationLabel,
+                      ),
+                    ),
+                    Expanded(
+                      flex: 2,
+                      child: _InfoTile(
+                        icon: Icons.payments_outlined,
+                        label: 'Price from',
+                        value: formatFee(appointment.service.price),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: _InfoTile(
                         icon: Icons.person_outline_rounded,
                         label: 'Patient',
                         value: appointment.patient.name,
@@ -344,9 +372,9 @@ class _TicketCard extends StatelessWidget {
                     Expanded(
                       flex: 2,
                       child: _InfoTile(
-                        icon: Icons.payments_outlined,
-                        label: 'Fee',
-                        value: formatFee(doctor.fee),
+                        icon: Icons.how_to_reg_outlined,
+                        label: 'Visit',
+                        value: appointment.visitType.label,
                       ),
                     ),
                   ],
@@ -357,17 +385,76 @@ class _TicketCard extends StatelessWidget {
                   label: clinicName,
                   value: clinicAddress,
                 ),
-                if (appointment.reason != null) ...[
+                if (appointment.concern != null) ...[
                   const SizedBox(height: AppSpacing.md),
                   _InfoTile(
                     icon: Icons.notes_rounded,
-                    label: 'Reason for visit',
-                    value: appointment.reason!,
+                    label: 'Your concern',
+                    value: appointment.concern!,
                   ),
                 ],
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TipsCard extends StatelessWidget {
+  const _TipsCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.mint,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.tips_and_updates_outlined,
+                size: 20,
+                color: AppColors.primary,
+              ),
+              const SizedBox(width: 8),
+              Text('Before your visit', style: textTheme.titleSmall),
+            ],
+          ),
+          const SizedBox(height: 8),
+          for (final tip in beforeVisitTips)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.only(top: 2),
+                    child: Icon(
+                      Icons.check_rounded,
+                      size: 16,
+                      color: AppColors.aqua,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      tip,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );

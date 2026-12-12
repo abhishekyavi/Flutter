@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/demo_data.dart';
 import '../models/appointment.dart';
-import '../models/doctor.dart';
+import '../models/dental_service.dart';
 import '../models/patient.dart';
 import '../utils/formatters.dart';
 
@@ -50,28 +50,27 @@ class ClinicStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool isSlotTaken(Doctor doctor, DateTime day, TimeOfDay slot) {
+  /// The practice has one dentist, so any booking blocks the slot.
+  bool isSlotTaken(DateTime day, TimeOfDay slot) {
     final dateTime = atTime(day, slot);
-    return isDemoSlotBooked(doctor, day, slot) ||
-        _appointments.any(
-          (a) => a.doctor.id == doctor.id && a.dateTime == dateTime,
-        );
+    return isDemoSlotBooked(day, slot) ||
+        _appointments.any((a) => a.dateTime == dateTime);
   }
 
-  bool hasFreeSlot(Doctor doctor, DateTime day) =>
+  bool hasFreeSlot(DateTime day) =>
       isOpen(day) &&
       slotGroups.any(
-        (group) => group.slots.any((slot) => !isSlotTaken(doctor, day, slot)),
+        (group) => group.slots.any((slot) => !isSlotTaken(day, slot)),
       );
 
-  DateTime? nextAvailable(Doctor doctor) {
+  DateTime? get nextAvailable {
     for (final day in bookingDays) {
       if (!isOpen(day)) {
         continue;
       }
       for (final group in slotGroups) {
         for (final slot in group.slots) {
-          if (!isSlotTaken(doctor, day, slot)) {
+          if (!isSlotTaken(day, slot)) {
             return atTime(day, slot);
           }
         }
@@ -81,20 +80,23 @@ class ClinicStore extends ChangeNotifier {
   }
 
   Appointment book({
-    required Doctor doctor,
+    required DentalService service,
+    required VisitType visitType,
     required DateTime day,
     required TimeOfDay slot,
-    String? reason,
+    String? concern,
   }) {
-    if (!isOpen(day) || isSlotTaken(doctor, day, slot)) {
+    if (!isOpen(day) || isSlotTaken(day, slot)) {
       throw StateError('This slot is no longer available.');
     }
     final appointment = Appointment(
       bookingId: _newBookingId(),
       patient: _patient!,
-      doctor: doctor,
+      doctor: dentist,
+      service: service,
+      visitType: visitType,
       dateTime: atTime(day, slot),
-      reason: reason,
+      concern: concern,
     );
     _appointments.add(appointment);
     notifyListeners();
@@ -103,7 +105,7 @@ class ClinicStore extends ChangeNotifier {
 
   String _newBookingId() {
     while (true) {
-      final id = 'CW-${1000 + _random.nextInt(9000)}';
+      final id = 'BS-${1000 + _random.nextInt(9000)}';
       if (_appointments.every((a) => a.bookingId != id)) {
         return id;
       }

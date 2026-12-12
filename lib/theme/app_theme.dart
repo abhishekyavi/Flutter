@@ -1,29 +1,26 @@
 import 'package:material_ui/material_ui.dart';
 
 abstract final class AppColors {
-  static const primary = Color(0xFF0E7C86);
-  static const primaryDark = Color(0xFF075961);
-  static const accent = Color(0xFFFF8A65);
-  static const mint = Color(0xFFE2F3F1);
-  static const background = Color(0xFFF5F7FA);
+  static const primary = Color(0xFF2B7DE9);
+  static const primaryDark = Color(0xFF1A56B8);
+  static const primaryLight = Color(0xFF4FC3F7);
+  static const accent = Color(0xFFFF7A59);
+  static const mint = Color(0xFFE6F1FD);
+  static const aqua = Color(0xFF2EC4B6);
+  static const background = Color(0xFFF4F7FB);
   static const surface = Colors.white;
-  static const textPrimary = Color(0xFF1A2633);
-  static const textSecondary = Color(0xFF6A7684);
-  static const border = Color(0xFFE4E9EF);
+  static const textPrimary = Color(0xFF172437);
+  static const textSecondary = Color(0xFF66768A);
+  static const border = Color(0xFFE2E8F0);
   static const star = Color(0xFFFFB400);
   static const success = Color(0xFF22A06B);
-  static const disabled = Color(0xFFEEF1F4);
+  static const disabled = Color(0xFFEEF1F5);
 
-  static const avatarPalette = [
-    Color(0xFF0E7C86),
-    Color(0xFF5B6CFF),
-    Color(0xFFE76F51),
-    Color(0xFF2A9D8F),
-    Color(0xFF9B5DE5),
-    Color(0xFFF4A261),
-    Color(0xFF3A86FF),
-    Color(0xFFEF476F),
-  ];
+  static const heroGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [primaryLight, primary, primaryDark],
+  );
 }
 
 abstract final class AppSpacing {

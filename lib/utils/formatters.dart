@@ -21,7 +21,18 @@ String monthYear(DateTime date) =>
 String formatDate(DateTime date) =>
     '${weekdayShort(date)}, ${date.day} ${monthShort(date)} ${date.year}';
 
-String formatFee(int fee) => '₹$fee';
+/// Indian digit grouping, e.g. 12000 -> "₹12,000".
+String formatFee(int fee) {
+  final digits = fee.toString();
+  if (digits.length <= 3) {
+    return '₹$digits';
+  }
+  final lastThree = digits.substring(digits.length - 3);
+  final rest = digits
+      .substring(0, digits.length - 3)
+      .replaceAllMapped(RegExp(r'(\d)(?=(\d\d)+$)'), (m) => '${m[1]},');
+  return '₹$rest,$lastThree';
+}
 
 String formatTime(BuildContext context, DateTime dateTime) =>
     MaterialLocalizations.of(context)

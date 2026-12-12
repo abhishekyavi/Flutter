@@ -178,8 +178,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                   Text('Create your account', style: textTheme.headlineSmall),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    'Join $clinicName to book appointments with top doctors '
-                    'in seconds.',
+                    'Join $clinicShortName to book dental visits in seconds.',
                     style: textTheme.bodyMedium,
                   ),
                   const SizedBox(height: AppSpacing.lg),

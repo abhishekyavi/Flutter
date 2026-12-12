@@ -2,19 +2,20 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/demo_data.dart';
 import '../models/appointment.dart';
-import '../models/doctor.dart';
+import '../models/dental_service.dart';
 import '../state/clinic_store.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
-import '../widgets/doctor_card.dart';
 import '../widgets/fade_slide_route.dart';
 import '../widgets/initials_avatar.dart';
+import '../widgets/rating_stars.dart';
 import '../widgets/responsive_center.dart';
 import '../widgets/section_header.dart';
-import '../widgets/specialty_icons.dart';
-import 'doctor_detail_screen.dart';
+import '../widgets/service_card.dart';
+import 'dentist_profile_screen.dart';
+import 'service_detail_screen.dart';
 
-// Screen 3: find a doctor by name or specialty, then open their booking page.
+// Home: meet the dentist, see an upcoming visit and browse dental services.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -24,7 +25,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final _searchController = TextEditingController();
-  Specialty? _specialty;
+  ServiceCategory? _category;
 
   @override
   void dispose() {
@@ -32,16 +33,16 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  List<Doctor> get _filteredDoctors {
+  List<DentalService> get _filteredServices {
     final query = _searchController.text.trim().toLowerCase();
-    return demoDoctors.where((doctor) {
-      final matchesSpecialty =
-          _specialty == null || doctor.specialty == _specialty;
+    return dentalServices.where((service) {
+      final matchesCategory =
+          _category == null || service.category == _category;
       final matchesQuery = query.isEmpty ||
-          doctor.name.toLowerCase().contains(query) ||
-          doctor.specialty.label.toLowerCase().contains(query) ||
-          doctor.specialty.title.toLowerCase().contains(query);
-      return matchesSpecialty && matchesQuery;
+          service.name.toLowerCase().contains(query) ||
+          service.summary.toLowerCase().contains(query) ||
+          service.category.label.toLowerCase().contains(query);
+      return matchesCategory && matchesQuery;
     }).toList();
   }
 
@@ -55,10 +56,10 @@ class _HomeScreenState extends State<HomeScreen> {
     return 'Good evening';
   }
 
-  void _openDoctor(Doctor doctor) {
-    Navigator.of(context).push(
-      fadeSlideRoute(DoctorDetailScreen(doctor: doctor)),
-    );
+  void _showDemoMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -66,7 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final store = ClinicScope.of(context);
     final patient = store.patient!;
     final textTheme = Theme.of(context).textTheme;
-    final doctors = _filteredDoctors;
+    final services = _filteredServices;
     final upcoming = store.nextAppointment;
 
     return Scaffold(
@@ -122,16 +123,31 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
                 const SizedBox(height: 20),
-                Text(
-                  'Find the right doctor for you',
-                  style: textTheme.titleLarge,
+                if (upcoming != null) ...[
+                  _UpcomingAppointmentCard(appointment: upcoming),
+                  const SizedBox(height: 16),
+                ],
+                _DentistCard(
+                  nextAvailable: store.nextAvailable,
+                  today: store.today,
+                  onTap: () => Navigator.of(context).push(
+                    fadeSlideRoute(const DentistProfileScreen()),
+                  ),
                 ),
+                const SizedBox(height: 16),
+                _EmergencyBanner(
+                  onCall: () => _showDemoMessage(
+                    'Calling is not available in this demo.',
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Text('Our dental services', style: textTheme.titleLarge),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _searchController,
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
-                    hintText: 'Search doctor or specialty',
+                    hintText: 'Search treatments',
                     prefixIcon: const Icon(Icons.search_rounded),
                     fillColor: Colors.white,
                     suffixIcon: _searchController.text.isEmpty
@@ -143,47 +159,43 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                   ),
                 ),
-                if (upcoming != null) ...[
-                  const SizedBox(height: 20),
-                  _UpcomingAppointmentCard(appointment: upcoming),
-                ],
-                const SectionHeader(title: 'Specialties'),
+                const SizedBox(height: 14),
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
                     children: [
-                      _SpecialtyChip(
+                      _CategoryChip(
                         label: 'All',
-                        icon: Icons.apps_rounded,
-                        selected: _specialty == null,
-                        onSelected: () => setState(() => _specialty = null),
+                        selected: _category == null,
+                        onSelected: () => setState(() => _category = null),
                       ),
-                      for (final specialty in Specialty.values)
-                        _SpecialtyChip(
-                          label: specialty.label,
-                          icon: specialtyIcon(specialty),
-                          selected: _specialty == specialty,
+                      for (final category in ServiceCategory.values)
+                        _CategoryChip(
+                          label: category.label,
+                          selected: _category == category,
                           onSelected: () =>
-                              setState(() => _specialty = specialty),
+                              setState(() => _category = category),
                         ),
                     ],
                   ),
                 ),
                 SectionHeader(
-                  title: 'Available doctors',
-                  trailing: '${doctors.length} found',
+                  title: 'Treatments',
+                  trailing: '${services.length} found',
                 ),
-                if (doctors.isEmpty)
+                if (services.isEmpty)
                   const _EmptyState()
                 else
-                  for (final doctor in doctors)
+                  for (final service in services)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 14),
-                      child: DoctorCard(
-                        doctor: doctor,
-                        nextAvailable: store.nextAvailable(doctor),
-                        today: store.today,
-                        onTap: () => _openDoctor(doctor),
+                      child: ServiceCard(
+                        service: service,
+                        onTap: () => Navigator.of(context).push(
+                          fadeSlideRoute(
+                            ServiceDetailScreen(service: service),
+                          ),
+                        ),
                       ),
                     ),
               ],
@@ -195,29 +207,227 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-class _SpecialtyChip extends StatelessWidget {
-  const _SpecialtyChip({
+class _DentistCard extends StatelessWidget {
+  const _DentistCard({
+    required this.nextAvailable,
+    required this.today,
+    required this.onTap,
+  });
+
+  final DateTime? nextAvailable;
+  final DateTime today;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final next = nextAvailable;
+    final nextLabel = next == null
+        ? 'Fully booked'
+        : 'Next: ${isSameDay(next, addDays(today, 1)) ? 'Tomorrow' : weekdayShort(next)}, '
+            '${formatTime(context, next)}';
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        gradient: AppColors.heroGradient,
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.35),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Meet your dentist',
+                  style: TextStyle(color: Colors.white70, fontSize: 12),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    const DoctorAvatar(
+                      doctor: dentist,
+                      size: 60,
+                      hero: true,
+                      borderColor: Colors.white,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            dentist.name,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            dentist.credentials,
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.85),
+                              fontSize: 12,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              RatingStars(rating: dentist.rating),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  '${dentist.rating} • ${dentist.experienceYears} yrs',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.event_available_rounded,
+                              size: 14,
+                              color: Colors.white,
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                nextLabel,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Text(
+                      'View profile',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      color: Colors.white,
+                      size: 20,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EmergencyBanner extends StatelessWidget {
+  const _EmergencyBanner({required this.onCall});
+
+  final VoidCallback onCall;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
+      decoration: BoxDecoration(
+        color: AppColors.accent.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.accent.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.emergency_outlined, color: AppColors.accent),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Dental emergency?', style: textTheme.titleSmall),
+                Text(
+                  'Severe pain or a broken tooth? Call us now.',
+                  style: textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+          TextButton.icon(
+            onPressed: onCall,
+            style: TextButton.styleFrom(foregroundColor: AppColors.accent),
+            icon: const Icon(Icons.phone_in_talk_rounded, size: 18),
+            label: const Text('Call'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CategoryChip extends StatelessWidget {
+  const _CategoryChip({
     required this.label,
-    required this.icon,
     required this.selected,
     required this.onSelected,
   });
 
   final String label;
-  final IconData icon;
   final bool selected;
   final VoidCallback onSelected;
 
   @override
   Widget build(BuildContext context) {
-    final foreground = selected ? Colors.white : AppColors.textPrimary;
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: ChoiceChip(
-        avatar: Icon(icon, size: 18, color: foreground),
         label: Text(label),
         labelStyle: TextStyle(
-          color: foreground,
+          color: selected ? Colors.white : AppColors.textPrimary,
           fontWeight: FontWeight.w500,
         ),
         selected: selected,
@@ -234,99 +444,72 @@ class _UpcomingAppointmentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final doctor = appointment.doctor;
+    final textTheme = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
+        color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        gradient: const LinearGradient(
-          colors: [AppColors.primary, AppColors.primaryDark],
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.35),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        boxShadow: AppShadows.soft,
+        border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              DoctorAvatar(
-                doctor: doctor,
-                size: 44,
-                borderColor: Colors.white,
+              const Icon(
+                Icons.check_circle_rounded,
+                color: AppColors.success,
+                size: 18,
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 6),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Upcoming appointment',
-                      style: TextStyle(color: Colors.white70, fontSize: 12),
-                    ),
-                    Text(
-                      doctor.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  'Upcoming appointment',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: AppColors.success,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
+              Text(appointment.bookingId, style: textTheme.bodySmall),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(appointment.service.name, style: textTheme.titleMedium),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              const Icon(
+                Icons.calendar_today_rounded,
+                color: AppColors.primary,
+                size: 16,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  formatDate(appointment.dateTime),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+              const Icon(
+                Icons.access_time_rounded,
+                color: AppColors.primary,
+                size: 16,
+              ),
+              const SizedBox(width: 6),
               Text(
-                appointment.bookingId,
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+                formatTime(context, appointment.dateTime),
+                style: textTheme.bodyMedium?.copyWith(
+                  color: AppColors.textPrimary,
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-            ),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.calendar_today_rounded,
-                  color: Colors.white,
-                  size: 16,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    formatDate(appointment.dateTime),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontSize: 13),
-                  ),
-                ),
-                const Icon(
-                  Icons.access_time_rounded,
-                  color: Colors.white,
-                  size: 16,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  formatTime(context, appointment.dateTime),
-                  style: const TextStyle(color: Colors.white, fontSize: 13),
-                ),
-              ],
-            ),
           ),
         ],
       ),
@@ -351,15 +534,15 @@ class _EmptyState extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             child: const Icon(
-              Icons.person_search_rounded,
+              Icons.search_off_rounded,
               size: 40,
               color: AppColors.primary,
             ),
           ),
           const SizedBox(height: 12),
-          Text('No doctors found', style: textTheme.titleMedium),
+          Text('No treatments found', style: textTheme.titleMedium),
           Text(
-            'Try another name or specialty.',
+            'Try another name or category.',
             style: textTheme.bodyMedium,
           ),
         ],

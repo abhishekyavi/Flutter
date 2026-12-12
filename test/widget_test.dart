@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hello_world/data/demo_data.dart';
 import 'package:hello_world/main.dart';
+import 'package:hello_world/models/dental_service.dart';
+import 'package:hello_world/widgets/service_card.dart';
 import 'package:hello_world/widgets/slot_chip.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,12 +26,21 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 }
 
 Future<void> _openCreateAccount(WidgetTester tester) =>
-    _tap(tester, find.text('Get Started'));
+    _tap(tester, find.text('Book a Visit'));
 
 Future<void> _createDemoAccount(WidgetTester tester) async {
   await _openCreateAccount(tester);
   await _tap(tester, find.text('Fill demo data'));
   await _tap(tester, find.text('Create Account'));
+}
+
+Finder _serviceCard(DentalService service) =>
+    find.widgetWithText(ServiceCard, service.name);
+
+/// Home → service detail → booking page for [service].
+Future<void> _openBooking(WidgetTester tester, DentalService service) async {
+  await _tap(tester, _serviceCard(service));
+  await _tap(tester, find.text('Book this service'));
 }
 
 String _slotLabel(TimeOfDay slot) {
@@ -46,12 +57,16 @@ SlotChip _chip(WidgetTester tester, TimeOfDay slot) =>
 ElevatedButton _confirmButton(WidgetTester tester) =>
     tester.widget(find.widgetWithText(ElevatedButton, 'Confirm Booking'));
 
+DentalService _service(String name) =>
+    dentalServices.firstWhere((service) => service.name == name);
+
 void main() {
-  final doctor = demoDoctors.first;
+  final cleaning = _service('Teeth Cleaning');
+  final fillings = _service('Fillings');
   final bookedSlot =
-      _allSlots.firstWhere((slot) => isDemoSlotBooked(doctor, _monday, slot));
+      _allSlots.firstWhere((slot) => isDemoSlotBooked(_monday, slot));
   final freeSlot =
-      _allSlots.firstWhere((slot) => !isDemoSlotBooked(doctor, _monday, slot));
+      _allSlots.firstWhere((slot) => !isDemoSlotBooked(_monday, slot));
 
   group('Create account', () {
     testWidgets('shows errors when the form is empty', (tester) async {
@@ -119,30 +134,79 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Good morning,'), findsOneWidget);
       expect(find.text('Rohan'), findsOneWidget);
+      expect(find.text('Meet your dentist'), findsOneWidget);
+      expect(find.text(dentist.name), findsOneWidget);
     });
   });
 
-  group('Find a doctor', () {
-    testWidgets('filters doctors by specialty and search', (tester) async {
+  group('Home', () {
+    testWidgets('filters services by category and search', (tester) async {
       await _pumpApp(tester);
       await _createDemoAccount(tester);
-      expect(find.text('${demoDoctors.length} found'), findsOneWidget);
+      expect(find.text('${dentalServices.length} found'), findsOneWidget);
 
-      await _tap(tester, find.text('Cardiology'));
+      await _tap(tester, find.text('Cosmetic'));
       expect(find.text('2 found'), findsOneWidget);
-      expect(find.text('Dr. Arjun Kapoor'), findsOneWidget);
-      expect(find.text('Dr. Vivek Rao'), findsOneWidget);
-      expect(find.text('Dr. Meera Iyer'), findsNothing);
+      expect(_serviceCard(_service('Teeth Whitening')), findsOneWidget);
+      expect(_serviceCard(_service('Crowns & Bridges')), findsOneWidget);
+      expect(_serviceCard(cleaning), findsNothing);
+
+      await _tap(tester, find.text('Kids'));
+      expect(find.text('1 found'), findsOneWidget);
+      expect(_serviceCard(_service("Kids' Dentistry")), findsOneWidget);
 
       await _tap(tester, find.text('All'));
-      await tester.enterText(find.byType(TextField), 'sana');
+      await tester.enterText(find.byType(TextField), 'root');
       await tester.pumpAndSettle();
       expect(find.text('1 found'), findsOneWidget);
-      expect(find.text('Dr. Sana Qureshi'), findsOneWidget);
+      expect(_serviceCard(_service('Root Canal Treatment')), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), 'zzz');
       await tester.pumpAndSettle();
-      expect(find.text('No doctors found'), findsOneWidget);
+      expect(find.text('No treatments found'), findsOneWidget);
+    });
+
+    testWidgets('dentist profile and emergency banner', (tester) async {
+      await _pumpApp(tester);
+      await _createDemoAccount(tester);
+
+      await _tap(tester, find.text('Call'));
+      expect(
+        find.text('Calling is not available in this demo.'),
+        findsOneWidget,
+      );
+
+      await _tap(tester, find.text('View profile'));
+      expect(find.text(dentist.credentials), findsOneWidget);
+      expect(find.text('Qualifications'), findsOneWidget);
+      expect(find.text(dentist.qualifications.first), findsOneWidget);
+      expect(find.text('Smile gallery'), findsOneWidget);
+      expect(find.text('What patients say'), findsOneWidget);
+
+      await _tap(tester, find.widgetWithText(ElevatedButton, 'Book a Visit'));
+      expect(find.text('Book appointment'), findsOneWidget);
+      expect(find.text(dentalServices.first.name), findsOneWidget);
+    });
+  });
+
+  group('Service detail', () {
+    testWidgets('shows details and books the service', (tester) async {
+      await _pumpApp(tester);
+      await _createDemoAccount(tester);
+      await _tap(tester, _serviceCard(cleaning));
+
+      expect(find.text(cleaning.name), findsOneWidget);
+      expect(find.text(cleaning.durationLabel), findsOneWidget);
+      expect(find.text(cleaning.priceRange), findsOneWidget);
+      expect(find.text(cleaning.steps.first), findsOneWidget);
+
+      final faq = cleaning.faqs.first;
+      await _tap(tester, find.text(faq.question));
+      expect(find.text(faq.answer), findsOneWidget);
+
+      await _tap(tester, find.text('Book this service'));
+      expect(find.text('Book appointment'), findsOneWidget);
+      expect(find.text(cleaning.name), findsOneWidget);
     });
   });
 
@@ -151,7 +215,7 @@ void main() {
         (tester) async {
       await _pumpApp(tester);
       await _createDemoAccount(tester);
-      await _tap(tester, find.text(doctor.name));
+      await _openBooking(tester, cleaning);
 
       expect(_chip(tester, bookedSlot).booked, isTrue);
       await _tap(tester, find.text(_slotLabel(bookedSlot)));
@@ -185,25 +249,45 @@ void main() {
       );
     });
 
-    testWidgets('book a slot and see the confirmation', (tester) async {
+    testWidgets('change the service before booking', (tester) async {
       await _pumpApp(tester);
       await _createDemoAccount(tester);
-      await _tap(tester, find.text(doctor.name));
+      await _openBooking(tester, cleaning);
 
+      await _tap(tester, find.text('Change'));
+      expect(find.text('Choose a service'), findsOneWidget);
+      await _tap(tester, find.widgetWithText(ListTile, fillings.name));
+
+      expect(find.text('Choose a service'), findsNothing);
+      expect(find.text(fillings.name), findsOneWidget);
+      expect(find.text(cleaning.name), findsNothing);
+    });
+
+    testWidgets('book a service and see the confirmation', (tester) async {
+      await _pumpApp(tester);
+      await _createDemoAccount(tester);
+      await _openBooking(tester, cleaning);
+
+      await _tap(tester, find.text('Follow-up'));
       await _tap(tester, find.text(_slotLabel(freeSlot)));
-      await tester.enterText(find.byType(TextField), 'Annual check-up');
+      await tester.enterText(find.byType(TextField), 'Sensitivity on cold');
       await _tap(tester, find.text('Confirm Booking'));
 
       expect(find.text('Appointment Confirmed!'), findsOneWidget);
-      expect(find.textContaining(RegExp(r'CW-\d{4}')), findsOneWidget);
-      expect(find.text(doctor.name), findsOneWidget);
-      expect(find.text(doctor.specialty.title), findsOneWidget);
+      expect(find.textContaining(RegExp(r'BS-\d{4}')), findsOneWidget);
+      expect(find.text(cleaning.name), findsOneWidget);
+      expect(find.text(dentist.name), findsOneWidget);
+      expect(find.text(dentist.credentials), findsOneWidget);
       expect(find.text('Mon, 14 Dec 2026'), findsOneWidget);
       expect(find.text(_slotLabel(freeSlot)), findsOneWidget);
+      expect(find.text('45 min'), findsOneWidget);
+      expect(find.text('₹1,200'), findsOneWidget);
       expect(find.text(demoPatientName), findsOneWidget);
-      expect(find.text('₹${doctor.fee}'), findsOneWidget);
+      expect(find.text('Follow-up'), findsOneWidget);
       expect(find.text(clinicAddress), findsOneWidget);
-      expect(find.text('Annual check-up'), findsOneWidget);
+      expect(find.text('Sensitivity on cold'), findsOneWidget);
+      expect(find.text('Before your visit'), findsOneWidget);
+      expect(find.text(beforeVisitTips.first), findsOneWidget);
 
       await _tap(tester, find.text('Add to Calendar'));
       expect(
@@ -216,14 +300,14 @@ void main() {
       await _tap(tester, find.text('Back to Home'));
       expect(find.text('Upcoming appointment'), findsOneWidget);
 
-      // The slot just booked is no longer available.
-      await _tap(tester, find.text(doctor.name).last);
+      // The single dentist's slot is now taken, whichever service is chosen.
+      await _openBooking(tester, fillings);
       expect(_chip(tester, freeSlot).booked, isTrue);
     });
   });
 
   group('Layout', () {
-    for (final size in const [Size(360, 800), _phone, Size(820, 1180)]) {
+    for (final size in const [Size(360, 800), _phone, Size(1280, 800)]) {
       testWidgets('full flow has no overflow at ${size.width}x${size.height}',
           (tester) async {
         await _pumpApp(tester, size: size);
@@ -231,7 +315,10 @@ void main() {
         await _tap(tester, find.text('Create Account'));
         await _tap(tester, find.text('Fill demo data'));
         await _tap(tester, find.text('Create Account'));
-        await _tap(tester, find.text(doctor.name));
+        await _tap(tester, find.text('View profile'));
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        await _openBooking(tester, _service('Root Canal Treatment'));
         await _tap(tester, find.text(_slotLabel(freeSlot)));
         await _tap(tester, find.text('Confirm Booking'));
         expect(find.text('Appointment Confirmed!'), findsOneWidget);

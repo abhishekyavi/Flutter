@@ -4,6 +4,7 @@ import '../data/demo_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/fade_slide_route.dart';
 import '../widgets/responsive_center.dart';
+import '../widgets/tooth_icon.dart';
 import 'create_account_screen.dart';
 
 // Screen 1: branding and the entry point into the demo.
@@ -19,17 +20,7 @@ class WelcomeScreen extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF14A3A8),
-              AppColors.primary,
-              AppColors.primaryDark
-            ],
-          ),
-        ),
+        decoration: const BoxDecoration(gradient: AppColors.heroGradient),
         child: Stack(
           children: [
             const Positioned(top: -80, right: -60, child: _Bubble(size: 240)),
@@ -56,7 +47,7 @@ class WelcomeScreen extends StatelessWidget {
                             const Center(child: _HeroIllustration()),
                             const SizedBox(height: AppSpacing.xl),
                             Text(
-                              'Your health,\nbooked in seconds.',
+                              'Your brightest smile\nstarts here.',
                               style: textTheme.headlineMedium?.copyWith(
                                 color: Colors.white,
                                 height: 1.25,
@@ -64,8 +55,8 @@ class WelcomeScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 12),
                             Text(
-                              'Find trusted specialists, pick a time that suits '
-                              'you and get instant confirmation, all in one place.',
+                              'Pain-aware treatments, modern equipment and a '
+                              'dentist who listens. Book your visit in under a minute.',
                               style: textTheme.bodyMedium?.copyWith(
                                 color: Colors.white.withValues(alpha: 0.85),
                               ),
@@ -75,16 +66,16 @@ class WelcomeScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 _Feature(
-                                  icon: Icons.verified_user_outlined,
-                                  label: 'Verified doctors',
+                                  icon: Icons.spa_outlined,
+                                  label: 'Painless care',
                                 ),
                                 _Feature(
-                                  icon: Icons.bolt_rounded,
-                                  label: 'Instant booking',
+                                  icon: Icons.biotech_outlined,
+                                  label: 'Modern tech',
                                 ),
                                 _Feature(
-                                  icon: Icons.notifications_active_outlined,
-                                  label: 'Smart reminders',
+                                  icon: Icons.event_available_outlined,
+                                  label: 'Easy booking',
                                 ),
                               ],
                             ),
@@ -96,7 +87,7 @@ class WelcomeScreen extends StatelessWidget {
                                 backgroundColor: Colors.white,
                                 foregroundColor: AppColors.primary,
                               ),
-                              child: const Text('Get Started'),
+                              child: const Text('Book a Visit'),
                             ),
                             const SizedBox(height: AppSpacing.sm),
                             TextButton(
@@ -136,11 +127,8 @@ class _Logo extends StatelessWidget {
             color: Colors.white,
             borderRadius: BorderRadius.circular(14),
           ),
-          child: const Icon(
-            Icons.health_and_safety_rounded,
-            color: AppColors.primary,
-            size: 28,
-          ),
+          alignment: Alignment.center,
+          child: const ToothIcon(size: 28, color: AppColors.primary),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -203,11 +191,8 @@ class _HeroIllustration extends StatelessWidget {
                 ),
               ],
             ),
-            child: const Icon(
-              Icons.medical_services_rounded,
-              size: 64,
-              color: AppColors.primary,
-            ),
+            alignment: Alignment.center,
+            child: const ToothIcon(size: 72, color: AppColors.primary),
           ),
           const Positioned(
             top: 18,
@@ -222,9 +207,9 @@ class _HeroIllustration extends StatelessWidget {
             bottom: 18,
             right: 0,
             child: _FloatingBadge(
-              icon: Icons.groups_rounded,
+              icon: Icons.sentiment_very_satisfied_rounded,
               iconColor: AppColors.primary,
-              label: '25+ specialists',
+              label: '8k+ happy smiles',
             ),
           ),
         ],

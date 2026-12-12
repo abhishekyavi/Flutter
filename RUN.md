@@ -1,4 +1,4 @@
-# Run the CareWell Clinic demo app
+# Run the BrightSmile Dental Care demo app (`dentist-demo` branch)
 
 ## Start the app
 
