@@ -31,6 +31,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
   String? _gender;
   bool _obscurePassword = true;
   bool _isSubmitting = false;
+  AutovalidateMode _autovalidateMode = AutovalidateMode.disabled;
 
   @override
   void dispose() {
@@ -117,6 +118,8 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) {
+      // Once errors are shown, keep them in sync with what the user enters.
+      setState(() => _autovalidateMode = AutovalidateMode.always);
       return;
     }
     setState(() => _isSubmitting = true);
@@ -168,6 +171,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
             ),
             child: Form(
               key: _formKey,
+              autovalidateMode: _autovalidateMode,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
