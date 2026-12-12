@@ -120,6 +120,47 @@ git push
 
 Uncommitted files are not available in a newly created Codespace unless they are saved and committed to Git.
 
+## Viewing the Application in Mobile Screen Size
+
+Once the application is running, you can view it in mobile screen size to test responsive design.
+
+### Option 1: View in VS Code (Built-in Browser)
+
+1. Press `Ctrl + Shift + P` (or `Cmd + Shift + P` on Mac)
+2. Type: `Simple Browser: Show`
+3. Paste the application URL (displayed in terminal or use: `http://localhost:34381`)
+4. Press Enter
+5. The app will open in VS Code's built-in browser
+
+Then use Chrome DevTools (see Option 2) to toggle mobile view.
+
+### Option 2: View in External Browser with Mobile Preview
+
+1. Open the application URL in your browser:
+   - Local: `http://localhost:34381`
+   - Or from the terminal output URL
+
+2. Open Chrome DevTools by pressing `F12` or `Ctrl + Shift + I`
+
+3. Click the **Device Toolbar** icon (top-left of DevTools, looks like a phone/tablet icon)
+   - Or press `Ctrl + Shift + M` (or `Cmd + Shift + M` on Mac)
+
+4. Select a mobile device from the dropdown:
+   - iPhone 12/13/14/15
+   - iPad
+   - Galaxy S21
+   - Or set custom dimensions
+
+5. Use the responsive design mode to test different screen sizes
+
+### Option 3: Responsive Design Mode
+
+1. Open DevTools (`F12`)
+2. Click the **Responsive Design Mode** button
+3. Choose different device sizes and orientations (Portrait/Landscape)
+
+This allows you to verify the CareWell Clinic app works correctly on mobile devices before deployment.
+
 ## Flutter terminal controls
 
 - `r`: Hot reload changes made to source files.
