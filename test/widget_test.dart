@@ -155,6 +155,21 @@ void main() {
       expect(_chip(tester, bookedSlot).selected, isFalse);
       expect(_confirmButton(tester).onPressed, isNull);
 
+      final semantics = tester.ensureSemantics();
+      expect(
+        tester
+            .getSemantics(find.widgetWithText(SlotChip, _slotLabel(freeSlot))),
+        matchesSemantics(
+          label: _slotLabel(freeSlot),
+          isButton: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          hasSelectedState: true,
+          hasTapAction: true,
+        ),
+      );
+      semantics.dispose();
+
       await _tap(tester, find.text(_slotLabel(freeSlot)));
       expect(_chip(tester, freeSlot).selected, isTrue);
       expect(_confirmButton(tester).onPressed, isNotNull);

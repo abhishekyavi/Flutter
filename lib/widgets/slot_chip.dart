@@ -36,6 +36,7 @@ class SlotChip extends StatelessWidget {
       enabled: !booked,
       label: booked ? '$label, booked' : label,
       excludeSemantics: true,
+      onTap: booked ? null : onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         decoration: BoxDecoration(
