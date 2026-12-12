@@ -2,6 +2,43 @@
 
 This guide restores the application after leaving and reopening this Codespace.
 
+## Initial Setup - Flutter Installation (First Time Only)
+
+If Flutter is not yet installed in your Codespace, follow these steps:
+
+### Step 1: Clone Flutter SDK
+
+```bash
+git clone https://github.com/flutter/flutter.git ~/flutter
+```
+
+This will download the Flutter SDK to your home directory. This may take a few minutes.
+
+### Step 2: Add Flutter to PATH
+
+```bash
+export PATH="$PATH:$HOME/flutter/bin"
+echo 'export PATH="$PATH:$HOME/flutter/bin"' >> ~/.bashrc
+source ~/.bashrc
+```
+
+This makes the `flutter` command available in your terminal.
+
+### Step 3: Verify Flutter Installation
+
+```bash
+flutter doctor
+```
+
+You should see output showing Flutter version and available devices.
+
+### Step 4: Navigate to Project and Install Dependencies
+
+```bash
+cd /workspaces/Flutter
+flutter pub get
+```
+
 ## Before leaving the Codespace
 
 Save and commit any source changes:
@@ -15,7 +52,9 @@ git push
 
 The running application stops when the Codespace or terminal session stops. Press `q` in the Flutter terminal to stop it cleanly.
 
-## When opening a new Codespace
+## When opening a new Codespace (Flutter Already Installed)
+
+If you've already completed the Flutter installation steps above, follow these steps:
 
 Open the repository in GitHub Codespaces, wait for the environment to finish setting up, and open the project terminal.
 
@@ -23,6 +62,12 @@ Change to the project directory if needed:
 
 ```bash
 cd /workspaces/Flutter
+```
+
+Ensure Flutter is in your PATH:
+
+```bash
+export PATH="$PATH:$HOME/flutter/bin"
 ```
 
 Get the latest committed changes:
@@ -52,6 +97,7 @@ http://localhost:34381
 Start the Codespace again, open the project folder, then run:
 
 ```bash
+export PATH="$PATH:$HOME/flutter/bin"
 cd /workspaces/Flutter
 git pull
 flutter pub get
