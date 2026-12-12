@@ -64,5 +64,22 @@ DateTime addDays(DateTime day, int days) =>
 DateTime atTime(DateTime day, TimeOfDay time) =>
     DateTime(day.year, day.month, day.day, time.hour, time.minute);
 
+/// Whole calendar days from [from] to [to], unaffected by DST changes.
+int daysBetween(DateTime from, DateTime to) => DateTime.utc(
+      to.year,
+      to.month,
+      to.day,
+    ).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+
+/// "Today", "Tomorrow" or "In 3 days".
+String relativeDay(DateTime today, DateTime date) {
+  final days = daysBetween(today, date);
+  return switch (days) {
+    0 => 'Today',
+    1 => 'Tomorrow',
+    _ => 'In $days days',
+  };
+}
+
 bool isSameDay(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;

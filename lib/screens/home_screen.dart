@@ -13,6 +13,7 @@ import '../widgets/responsive_center.dart';
 import '../widgets/section_header.dart';
 import '../widgets/service_card.dart';
 import 'dentist_profile_screen.dart';
+import 'my_bookings_screen.dart';
 import 'service_detail_screen.dart';
 
 // Home: meet the dentist, see an upcoming visit and browse dental services.
@@ -56,6 +57,10 @@ class _HomeScreenState extends State<HomeScreen> {
     return 'Good evening';
   }
 
+  void _openMyBookings() {
+    Navigator.of(context).push(fadeSlideRoute(const MyBookingsScreen()));
+  }
+
   void _showDemoMessage(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -69,6 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final textTheme = Theme.of(context).textTheme;
     final services = _filteredServices;
     final upcoming = store.nextAppointment;
+    final upcomingCount = store.upcomingAppointments.length;
 
     return Scaffold(
       body: SafeArea(
@@ -105,6 +111,24 @@ class _HomeScreenState extends State<HomeScreen> {
                         boxShadow: AppShadows.soft,
                       ),
                       child: IconButton(
+                        tooltip: 'My Bookings',
+                        onPressed: _openMyBookings,
+                        icon: Badge.count(
+                          count: upcomingCount,
+                          isLabelVisible: upcomingCount > 0,
+                          backgroundColor: AppColors.accent,
+                          child: const Icon(Icons.event_note_rounded),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Container(
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: AppShadows.soft,
+                      ),
+                      child: IconButton(
                         tooltip: 'Notifications',
                         onPressed: () {},
                         icon: const Badge(
@@ -124,7 +148,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 20),
                 if (upcoming != null) ...[
-                  _UpcomingAppointmentCard(appointment: upcoming),
+                  _UpcomingAppointmentCard(
+                    appointment: upcoming,
+                    onViewAll: _openMyBookings,
+                  ),
                   const SizedBox(height: 16),
                 ],
                 _DentistCard(
@@ -438,9 +465,13 @@ class _CategoryChip extends StatelessWidget {
 }
 
 class _UpcomingAppointmentCard extends StatelessWidget {
-  const _UpcomingAppointmentCard({required this.appointment});
+  const _UpcomingAppointmentCard({
+    required this.appointment,
+    required this.onViewAll,
+  });
 
   final Appointment appointment;
+  final VoidCallback onViewAll;
 
   @override
   Widget build(BuildContext context) {
@@ -473,7 +504,14 @@ class _UpcomingAppointmentCard extends StatelessWidget {
                   ),
                 ),
               ),
-              Text(appointment.bookingId, style: textTheme.bodySmall),
+              TextButton(
+                onPressed: onViewAll,
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
+                child: const Text('View all'),
+              ),
             ],
           ),
           const SizedBox(height: 8),

@@ -28,13 +28,42 @@ class ClinicStore extends ChangeNotifier {
 
   DateTime get today => dateOnly(clock());
 
-  Appointment? get nextAppointment {
+  /// Confirmed bookings still ahead, soonest first.
+  List<Appointment> get upcomingAppointments {
     final now = clock();
-    final upcoming = _appointments
-        .where((a) => a.dateTime.isAfter(now))
+    return _appointments
+        .where(
+          (a) => a.status == BookingStatus.confirmed && a.dateTime.isAfter(now),
+        )
         .toList()
       ..sort((a, b) => a.dateTime.compareTo(b.dateTime));
+  }
+
+  /// Completed, cancelled or elapsed bookings, most recent first.
+  List<Appointment> get pastAppointments {
+    final now = clock();
+    return [
+      for (final a in _appointments)
+        if (a.status != BookingStatus.confirmed)
+          a
+        // A confirmed visit whose time has passed counts as completed.
+        else if (!a.dateTime.isAfter(now))
+          a.copyWith(status: BookingStatus.completed),
+    ]..sort((a, b) => b.dateTime.compareTo(a.dateTime));
+  }
+
+  Appointment? get nextAppointment {
+    final upcoming = upcomingAppointments;
     return upcoming.isEmpty ? null : upcoming.first;
+  }
+
+  Appointment? appointmentById(String bookingId) {
+    for (final a in [...upcomingAppointments, ...pastAppointments]) {
+      if (a.bookingId == bookingId) {
+        return a;
+      }
+    }
+    return null;
   }
 
   /// Bookable window: the next [bookingWindowDays] days, starting tomorrow.
@@ -45,8 +74,24 @@ class ClinicStore extends ChangeNotifier {
   /// The clinic is closed on Sundays.
   bool isOpen(DateTime day) => day.weekday != DateTime.sunday;
 
+  /// Registers [patient] and adds the fictional past visits from demo data.
   void register(Patient patient) {
     _patient = patient;
+    _appointments
+      ..clear()
+      ..addAll([
+        for (final visit in pastVisits)
+          Appointment(
+            bookingId: visit.bookingId,
+            patient: patient,
+            doctor: dentist,
+            service: dentalServices.firstWhere((s) => s.id == visit.serviceId),
+            visitType: visit.visitType,
+            dateTime: atTime(addDays(today, -visit.daysAgo), visit.time),
+            concern: visit.concern,
+            status: BookingStatus.completed,
+          ),
+      ]);
     notifyListeners();
   }
 
@@ -54,7 +99,9 @@ class ClinicStore extends ChangeNotifier {
   bool isSlotTaken(DateTime day, TimeOfDay slot) {
     final dateTime = atTime(day, slot);
     return isDemoSlotBooked(day, slot) ||
-        _appointments.any((a) => a.dateTime == dateTime);
+        _appointments.any(
+          (a) => a.status != BookingStatus.cancelled && a.dateTime == dateTime,
+        );
   }
 
   bool hasFreeSlot(DateTime day) =>
@@ -101,6 +148,16 @@ class ClinicStore extends ChangeNotifier {
     _appointments.add(appointment);
     notifyListeners();
     return appointment;
+  }
+
+  void cancel(String bookingId) {
+    final index = _appointments.indexWhere((a) => a.bookingId == bookingId);
+    if (index == -1) {
+      return;
+    }
+    _appointments[index] =
+        _appointments[index].copyWith(status: BookingStatus.cancelled);
+    notifyListeners();
   }
 
   String _newBookingId() {

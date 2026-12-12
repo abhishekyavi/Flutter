@@ -60,6 +60,24 @@ ElevatedButton _confirmButton(WidgetTester tester) =>
 DentalService _service(String name) =>
     dentalServices.firstWhere((service) => service.name == name);
 
+/// Books [service] at [slot], on the date tile labelled [day] if given.
+Future<void> _book(
+  WidgetTester tester,
+  DentalService service,
+  TimeOfDay slot, {
+  String? day,
+}) async {
+  await _openBooking(tester, service);
+  if (day != null) {
+    await _tap(tester, find.text(day));
+  }
+  await _tap(tester, find.text(_slotLabel(slot)));
+  await _tap(tester, find.text('Confirm Booking'));
+}
+
+Future<void> _openMyBookings(WidgetTester tester) =>
+    _tap(tester, find.byTooltip('My Bookings'));
+
 void main() {
   final cleaning = _service('Teeth Cleaning');
   final fillings = _service('Fillings');
@@ -306,6 +324,126 @@ void main() {
     });
   });
 
+  group('My Bookings', () {
+    final tuesday = DateTime(2026, 12, 15);
+    final tuesdaySlot =
+        _allSlots.firstWhere((slot) => !isDemoSlotBooked(tuesday, slot));
+
+    testWidgets('empty upcoming list and seeded past visits', (tester) async {
+      await _pumpApp(tester);
+      await _createDemoAccount(tester);
+      await _openMyBookings(tester);
+
+      expect(find.text('My Bookings'), findsOneWidget);
+      expect(find.text('Upcoming (0)'), findsOneWidget);
+      expect(find.text('No upcoming visits'), findsOneWidget);
+
+      await _tap(tester, find.text('Past (2)'));
+      expect(find.text('BS-1187'), findsOneWidget);
+      expect(find.text('BS-1042'), findsOneWidget);
+      expect(find.text('Completed'), findsNWidgets(2));
+      // Most recent first.
+      expect(
+        tester.getTopLeft(find.text('BS-1187')).dy,
+        lessThan(tester.getTopLeft(find.text('BS-1042')).dy),
+      );
+
+      await _tap(tester, find.text('BS-1042'));
+      expect(find.text('Booking details'), findsOneWidget);
+      expect(find.text('Routine check-up'), findsOneWidget);
+      expect(find.textContaining('Visit completed'), findsOneWidget);
+      expect(find.text('Cancel booking'), findsNothing);
+    });
+
+    testWidgets('lists bookings soonest first with a badge count',
+        (tester) async {
+      await _pumpApp(tester);
+      await _createDemoAccount(tester);
+
+      await _book(tester, fillings, tuesdaySlot, day: '15');
+      await _tap(tester, find.text('Back to Home'));
+      await _book(tester, cleaning, freeSlot);
+      await _tap(tester, find.text('Back to Home'));
+
+      expect(
+        find.descendant(
+          of: find.byTooltip('My Bookings'),
+          matching: find.text('2'),
+        ),
+        findsOneWidget,
+      );
+
+      await _openMyBookings(tester);
+      expect(find.text('Upcoming (2)'), findsOneWidget);
+      expect(find.text('Past (2)'), findsOneWidget);
+      expect(find.text('Next visit • In 2 days'), findsOneWidget);
+      expect(find.text('Mon, 14 Dec 2026'), findsOneWidget);
+      expect(find.text('Tue, 15 Dec 2026'), findsOneWidget);
+      expect(find.text(_slotLabel(freeSlot)), findsWidgets);
+      expect(
+        tester.getTopLeft(find.text(cleaning.name)).dy,
+        lessThan(tester.getTopLeft(find.text(fillings.name)).dy),
+      );
+    });
+
+    testWidgets('booking detail, then cancel frees the slot', (tester) async {
+      await _pumpApp(tester);
+      await _createDemoAccount(tester);
+      await _book(tester, cleaning, freeSlot);
+      await _tap(tester, find.text('View My Bookings'));
+      expect(find.text('My Bookings'), findsOneWidget);
+
+      await _tap(tester, find.text(cleaning.name));
+      expect(find.text('Booking details'), findsOneWidget);
+      expect(find.text(dentist.name), findsOneWidget);
+      expect(find.text('Mon, 14 Dec 2026'), findsOneWidget);
+      expect(find.text(_slotLabel(freeSlot)), findsOneWidget);
+      expect(find.text('₹1,200'), findsOneWidget);
+      expect(find.text('Booking ID'), findsOneWidget);
+      expect(find.textContaining(RegExp(r'^BS-\d{4}$')), findsOneWidget);
+      expect(find.text('Before your visit'), findsOneWidget);
+      expect(find.text('Confirmed'), findsOneWidget);
+
+      await _tap(tester, find.text('Cancel booking'));
+      expect(find.text('Cancel this booking?'), findsOneWidget);
+      await _tap(tester, find.text('Yes, cancel'));
+      expect(find.text('Cancelled'), findsOneWidget);
+      expect(find.text('Cancel booking'), findsNothing);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Upcoming (0)'), findsOneWidget);
+      expect(find.text('Past (3)'), findsOneWidget);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Upcoming appointment'), findsNothing);
+
+      await _openBooking(tester, fillings);
+      expect(_chip(tester, freeSlot).booked, isFalse);
+    });
+
+    testWidgets('reschedule moves the booking to a new slot', (tester) async {
+      await _pumpApp(tester);
+      await _createDemoAccount(tester);
+      await _book(tester, cleaning, freeSlot);
+      await _tap(tester, find.text('View My Bookings'));
+      await _tap(tester, find.text(cleaning.name));
+
+      await _tap(tester, find.text('Reschedule'));
+      expect(find.text('Reschedule'), findsOneWidget);
+      await _tap(tester, find.text('15'));
+      await _tap(tester, find.text(_slotLabel(tuesdaySlot)));
+      await _tap(tester, find.text('Confirm Booking'));
+      expect(find.text('Appointment Confirmed!'), findsOneWidget);
+
+      await _tap(tester, find.text('View My Bookings'));
+      expect(find.text('Upcoming (1)'), findsOneWidget);
+      expect(find.text('Tue, 15 Dec 2026'), findsOneWidget);
+      expect(find.text('Past (3)'), findsOneWidget);
+    });
+  });
+
   group('Layout', () {
     for (final size in const [Size(360, 800), _phone, Size(1280, 800)]) {
       testWidgets('full flow has no overflow at ${size.width}x${size.height}',
@@ -322,6 +460,13 @@ void main() {
         await _tap(tester, find.text(_slotLabel(freeSlot)));
         await _tap(tester, find.text('Confirm Booking'));
         expect(find.text('Appointment Confirmed!'), findsOneWidget);
+        await _tap(tester, find.text('View My Bookings'));
+        await _tap(tester, find.text('Root Canal Treatment'));
+        expect(find.text('Booking details'), findsOneWidget);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        await _tap(tester, find.text('Past (2)'));
+        expect(find.text('BS-1042'), findsOneWidget);
       });
     }
 

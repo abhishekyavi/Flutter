@@ -20,9 +20,12 @@ import 'confirmation_screen.dart';
 
 // Pick the service, visit type, date and time for an appointment.
 class BookingScreen extends StatefulWidget {
-  const BookingScreen({super.key, required this.service});
+  const BookingScreen({super.key, required this.service, this.reschedule});
 
   final DentalService service;
+
+  /// When set, confirming books the new slot and then cancels this booking.
+  final Appointment? reschedule;
 
   @override
   State<BookingScreen> createState() => _BookingScreenState();
@@ -31,7 +34,8 @@ class BookingScreen extends StatefulWidget {
 class _BookingScreenState extends State<BookingScreen> {
   final _concernController = TextEditingController();
   late DentalService _service = widget.service;
-  VisitType _visitType = VisitType.firstVisit;
+  late VisitType _visitType =
+      widget.reschedule?.visitType ?? VisitType.firstVisit;
   DateTime? _day;
   TimeOfDay? _slot;
 
@@ -76,13 +80,18 @@ class _BookingScreenState extends State<BookingScreen> {
 
   void _confirm() {
     final concern = _concernController.text.trim();
-    final appointment = ClinicScope.of(context).book(
+    final store = ClinicScope.of(context);
+    final appointment = store.book(
       service: _service,
       visitType: _visitType,
       day: _day!,
       slot: _slot!,
       concern: concern.isEmpty ? null : concern,
     );
+    final old = widget.reschedule;
+    if (old != null) {
+      store.cancel(old.bookingId);
+    }
     // Replace this page so going back can't submit the same booking twice.
     Navigator.of(context).pushReplacement(
       fadeSlideRoute(ConfirmationScreen(appointment: appointment)),
@@ -97,7 +106,11 @@ class _BookingScreenState extends State<BookingScreen> {
     final day = _day!;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Book appointment')),
+      appBar: AppBar(
+        title: Text(
+          widget.reschedule == null ? 'Book appointment' : 'Reschedule',
+        ),
+      ),
       body: SafeArea(
         top: false,
         child: ResponsiveCenter(

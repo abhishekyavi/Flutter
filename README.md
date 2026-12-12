@@ -20,6 +20,10 @@ data is lost when the app restarts.
 | --- | --- | --- | --- |
 | ![Dentist profile](docs/screenshots/4_dentist_profile.png) | ![Service detail](docs/screenshots/5_service_detail.png) | ![Booking](docs/screenshots/6_booking.png) | ![Confirmation](docs/screenshots/7_confirmation.png) |
 
+| My Bookings: upcoming | My Bookings: past | My Bookings: empty | Booking details |
+| --- | --- | --- | --- |
+| ![Upcoming](docs/screenshots/9_my_bookings_upcoming.png) | ![Past](docs/screenshots/10_my_bookings_past.png) | ![Empty](docs/screenshots/8_my_bookings_empty.png) | ![Booking details](docs/screenshots/11_booking_detail.png) |
+
 1. **Welcome** — BrightSmile branding with a tooth logo, "Gentle, modern
    dental care", *Book a Visit* and *I already have an account* (both open
    Create Account).
@@ -42,7 +46,17 @@ data is lost when the app restarts.
 7. **Confirmation** — animated check, booking ID (e.g. `BS-2481`), a ticket
    with service, dentist, date, time, duration, price, patient and address,
    a *Before your visit* tips card, and demo-only *Add to Calendar* /
-   *Get Directions*.
+   *Get Directions*, plus *View My Bookings*.
+8. **My Bookings** — opened from the calendar button in the Home header (it
+   shows a badge with the number of upcoming visits), *View all* on the
+   upcoming card, or the confirmation screen. **Upcoming** and **Past** tabs
+   list each booking's service, date, time, duration, price, booking ID,
+   visit type and status. The next visit is highlighted ("Next visit • In 2
+   days"). Two fictional completed visits are added at sign-up so the Past
+   tab isn't empty.
+9. **Booking details** — the full ticket with booking ID. Upcoming visits
+   can be cancelled (the slot is freed) or rescheduled (the old booking is
+   cancelled only after the new one is confirmed).
 
 ## 1-minute demo script
 
@@ -53,8 +67,8 @@ data is lost when the app restarts.
 4. Tap the **Cosmetic** chip, then **Teeth Whitening** to show the details.
 5. Tap **Book this service**, then pick a date and a free time slot.
 6. Tap **Confirm Booking** to show the ticket and visit tips.
-7. Tap **Back to Home**: the upcoming appointment now shows, and that slot
-   can't be booked again.
+7. Tap **View My Bookings** to see all your visits, including past ones.
+   Open a booking to show its details, cancel or reschedule.
 
 ## What differs from the CareWell version on `main`
 
@@ -62,8 +76,10 @@ data is lost when the app restarts.
   credentials, qualifications and languages instead of a specialty and fee.
 - New `DentalService` model and service catalogue; `Appointment` now stores
   the service, visit type and concern.
-- New screens: dentist profile and service detail. The doctor detail page
-  became a booking page.
+- New screens: dentist profile, service detail, My Bookings and booking
+  details. The doctor detail page became a booking page.
+- Bookings have a status (Confirmed, Completed, Cancelled) and can be
+  cancelled or rescheduled.
 - Booking IDs use `BS-####`; the price comes from the chosen service.
 - Calm blue dental palette, a custom-drawn tooth logo, emergency banner,
   smile gallery, testimonials and pre-visit tips.
@@ -75,13 +91,14 @@ data is lost when the app restarts.
 - `lib/main.dart` — app entry point; owns the in-memory `ClinicStore`
 - `lib/screens/` — `WelcomeScreen`, `CreateAccountScreen`, `HomeScreen`,
   `DentistProfileScreen`, `ServiceDetailScreen`, `BookingScreen`,
-  `ConfirmationScreen`
+  `ConfirmationScreen`, `MyBookingsScreen`, `BookingDetailScreen`
 - `lib/models/` — `Patient`, `Doctor`, `DentalService` and `Appointment`
 - `lib/data/demo_data.dart` — the fictional dentist, practice, services,
-  slots, tips and demo values
+  slots, tips, seeded past visits and demo values
 - `lib/state/clinic_store.dart` — registered patient, bookings and slot rules
 - `lib/theme/app_theme.dart` — colors, spacing and the Material 3 theme
-- `lib/widgets/` — service card, tooth icon, slot chip, date tile, buttons
+- `lib/widgets/` — service card, booking card, booking ticket, tooth icon,
+  slot chip, date tile, buttons
 - `assets/fonts/` — Poppins (SIL Open Font License, see `OFL.txt`)
 - `test/widget_test.dart` — widget tests for the full flow and layouts
 

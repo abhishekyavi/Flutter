@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/appointment.dart';
 import '../models/dental_service.dart';
 import '../models/doctor.dart';
 
@@ -411,6 +412,27 @@ bool isDemoSlotBooked(DateTime day, TimeOfDay slot) {
   final seed = day.day * 3 + day.month + slot.hour * 5 + slot.minute ~/ 30;
   return seed % 4 == 0;
 }
+
+/// Fictional completed visits added to every new patient so the Past tab of
+/// My Bookings looks realistic. Dates are relative to "today".
+const pastVisits = [
+  (
+    bookingId: 'BS-1042',
+    serviceId: 1,
+    daysAgo: 118,
+    time: TimeOfDay(hour: 10, minute: 30),
+    visitType: VisitType.firstVisit,
+    concern: 'Routine check-up',
+  ),
+  (
+    bookingId: 'BS-1187',
+    serviceId: 2,
+    daysAgo: 45,
+    time: TimeOfDay(hour: 17, minute: 0),
+    visitType: VisitType.followUp,
+    concern: null,
+  ),
+];
 
 // Pre-filled values for the "Fill demo data" button.
 const demoPatientName = 'Rohan Verma';

@@ -11,6 +11,16 @@ enum VisitType {
   final String label;
 }
 
+enum BookingStatus {
+  confirmed('Confirmed'),
+  completed('Completed'),
+  cancelled('Cancelled');
+
+  const BookingStatus(this.label);
+
+  final String label;
+}
+
 class Appointment {
   const Appointment({
     required this.bookingId,
@@ -20,6 +30,7 @@ class Appointment {
     required this.visitType,
     required this.dateTime,
     this.concern,
+    this.status = BookingStatus.confirmed,
   });
 
   final String bookingId;
@@ -29,4 +40,16 @@ class Appointment {
   final VisitType visitType;
   final DateTime dateTime;
   final String? concern;
+  final BookingStatus status;
+
+  Appointment copyWith({BookingStatus? status}) => Appointment(
+        bookingId: bookingId,
+        patient: patient,
+        doctor: doctor,
+        service: service,
+        visitType: visitType,
+        dateTime: dateTime,
+        concern: concern,
+        status: status ?? this.status,
+      );
 }
