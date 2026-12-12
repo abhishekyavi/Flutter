@@ -1,26 +1,47 @@
-# Clinic Appointments
+# CareWell Clinic (demo)
 
-A Flutter and Dart app for a doctor's clinic, with three screens:
+A polished Flutter demo of a clinic app, built to show doctors what patient
+sign-up and appointment booking could look like. **Demo only:** every doctor,
+patient, address and booking is fictional, nothing is sent to a server, and
+all data is lost when the app restarts.
 
-1. **Patient Registration** — name, age, gender, phone and an optional email,
-   all validated.
-2. **Book Appointment** — pick a doctor, a date (from tomorrow up to 30 days
-   ahead; the clinic is closed on Sundays), a 30-minute time slot and an
-   optional reason for the visit.
-3. **Your Appointment** — confirms the booking and shows the appointment date,
-   time, doctor and patient details.
+## Screens
 
-Data is kept in memory only; the doctor list is sample data in
-`lib/models/doctor.dart`.
+1. **Welcome** — CareWell Clinic branding, value statement, *Get Started*.
+2. **Create Account** — name, phone, email, date of birth, gender and password,
+   with inline validation, a simulated 1-second sign-up and a
+   **Fill demo data** shortcut.
+3. **Find a Doctor & Book** — greeting, search, specialty chips and doctor
+   cards (experience, rating, fee, next available slot). Tapping a doctor
+   opens their profile with a 14-day date strip (Sundays closed), Morning /
+   Afternoon / Evening slots (some already booked), an optional reason and a
+   sticky *Confirm Booking* button.
+4. **Booking Confirmation** — animated check mark, booking ID (e.g.
+   `CW-2481`) and a ticket with doctor, date, time, clinic address, fee and
+   patient. *Add to Calendar* and *Get Directions* are demo-only.
+
+## 1-minute demo script
+
+1. Tap **Get Started**.
+2. Tap **Fill demo data**, then **Create Account**.
+3. Tap a specialty chip such as **Cardiology**, then tap a doctor card.
+4. Pick a date and a free time slot (struck-through slots are already booked).
+5. Tap **Confirm Booking** to show the confirmation ticket.
+6. Tap **Back to Home**: the upcoming appointment now shows on the home
+   screen, and that slot is no longer bookable.
 
 ## Project structure
 
-- `lib/main.dart` — app entry point and Material 3 theme
-- `lib/models/` — `Patient`, `Doctor` (with the sample `clinicDoctors`) and `Appointment`
-- `lib/screens/registration_screen.dart` — patient registration form
-- `lib/screens/book_appointment_screen.dart` — doctor, date and time slot selection
-- `lib/screens/appointment_screen.dart` — appointment confirmation
-- `test/widget_test.dart` — widget tests for validation and the booking flow
+- `lib/main.dart` — app entry point; owns the in-memory `ClinicStore`
+- `lib/screens/` — `WelcomeScreen`, `CreateAccountScreen`, `HomeScreen`,
+  `DoctorDetailScreen`, `ConfirmationScreen`
+- `lib/models/` — `Patient`, `Doctor` (with `Specialty`) and `Appointment`
+- `lib/data/demo_data.dart` — all fictional doctors, slots and demo values
+- `lib/state/clinic_store.dart` — registered patient, bookings and slot rules
+- `lib/theme/app_theme.dart` — colors, spacing and the Material 3 theme
+- `lib/widgets/` — doctor card, slot chip, primary button, section header
+- `assets/fonts/` — Poppins (SIL Open Font License, see `OFL.txt`)
+- `test/widget_test.dart` — widget tests for the full flow and layouts
 
 Requires Flutter 3.47 or newer: the app uses the `material_ui` package,
 which replaces the deprecated `package:flutter/material.dart` import.
@@ -30,17 +51,20 @@ which replaces the deprecated `package:flutter/material.dart` import.
 ```bash
 flutter analyze
 flutter test
+flutter build web
 ```
 
 ## Run in Chrome
-
-From this directory, run:
 
 ```bash
 flutter run -d chrome
 ```
 
-## Prepare the Android platform
+For the best demo, open Chrome DevTools' device toolbar and choose a phone
+size such as 390×844. On wider screens the content stays centered at phone
+width.
+
+## Run on Android
 
 After installing Flutter, generate the Android project files with:
 
