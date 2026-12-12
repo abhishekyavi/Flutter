@@ -272,12 +272,7 @@ class _TicketCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        doctor.name,
-                        style: textTheme.titleMedium,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                      Text(doctor.name, style: textTheme.titleMedium),
                       Text(
                         doctor.specialty.title,
                         style: textTheme.bodySmall,

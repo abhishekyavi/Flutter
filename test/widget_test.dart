@@ -66,6 +66,9 @@ void main() {
       expect(find.text('Please select your date of birth'), findsOneWidget);
       expect(find.text('Please select a gender'), findsOneWidget);
       expect(find.text('Please create a password'), findsOneWidget);
+
+      await _tap(tester, find.text('Fill demo data'));
+      expect(find.textContaining('Please '), findsNothing);
     });
 
     testWidgets('rejects invalid phone, email and password', (tester) async {

@@ -150,7 +150,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SectionHeader(title: 'Specialties'),
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
-                  clipBehavior: Clip.none,
                   child: Row(
                     children: [
                       _SpecialtyChip(
