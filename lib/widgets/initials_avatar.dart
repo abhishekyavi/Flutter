@@ -73,6 +73,12 @@ class DoctorAvatar extends StatelessWidget {
       size: size,
       borderColor: borderColor,
     );
-    return hero ? Hero(tag: heroTag(doctor), child: avatar) : avatar;
+    // The Material keeps text styled while the Hero flies in the overlay.
+    return hero
+        ? Hero(
+            tag: heroTag(doctor),
+            child: Material(type: MaterialType.transparency, child: avatar),
+          )
+        : avatar;
   }
 }

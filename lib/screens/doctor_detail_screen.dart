@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/demo_data.dart';
@@ -96,10 +98,10 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                       trailing: monthYear(day),
                     ),
                     SizedBox(
-                      height: 86,
+                      height: 104,
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
-                        clipBehavior: Clip.none,
+                        padding: const EdgeInsets.only(top: 2, bottom: 16),
                         itemCount: store.bookingDays.length,
                         separatorBuilder: (context, index) =>
                             const SizedBox(width: 10),
@@ -134,8 +136,8 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                       LayoutBuilder(
                         builder: (context, constraints) {
                           const spacing = 8.0;
-                          final width =
-                              (constraints.maxWidth - spacing * 2) / 3;
+                          final width = max(
+                              0.0, (constraints.maxWidth - spacing * 2) / 3);
                           return Wrap(
                             spacing: spacing,
                             runSpacing: spacing,
