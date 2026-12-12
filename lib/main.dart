@@ -1,28 +1,36 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'data/demo_data.dart';
-import 'screens/welcome_screen.dart';
-import 'state/clinic_store.dart';
+import 'screens/splash_screen.dart';
+import 'state/practice_store.dart';
 import 'theme/app_theme.dart';
+import 'widgets/phone_frame.dart';
 
-// Every Flutter app starts here. runApp displays the widget you pass to it.
 void main() {
-  runApp(const ClinicApp());
+  WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  runApp(const PracticeApp());
 }
 
-// The root widget owns the in-memory store and starts on the welcome screen.
-class ClinicApp extends StatefulWidget {
-  const ClinicApp({super.key, this.clock});
+/// The dentist's practice app. Owns the in-memory store.
+class PracticeApp extends StatefulWidget {
+  const PracticeApp({super.key, this.clock, this.themeMode});
 
   /// Overrides "now"; used by tests.
   final DateTime Function()? clock;
 
+  /// Overrides the starting theme; used by tests and screenshots.
+  final ThemeMode? themeMode;
+
   @override
-  State<ClinicApp> createState() => _ClinicAppState();
+  State<PracticeApp> createState() => _PracticeAppState();
 }
 
-class _ClinicAppState extends State<ClinicApp> {
-  late final ClinicStore _store = ClinicStore(clock: widget.clock);
+class _PracticeAppState extends State<PracticeApp> {
+  late final PracticeStore _store = PracticeStore(clock: widget.clock)
+    ..setThemeMode(widget.themeMode ?? ThemeMode.system);
 
   @override
   void dispose() {
@@ -32,13 +40,25 @@ class _ClinicAppState extends State<ClinicApp> {
 
   @override
   Widget build(BuildContext context) {
-    return ClinicScope(
+    return PracticeScope(
       notifier: _store,
-      child: MaterialApp(
-        title: clinicName,
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light(),
-        home: const WelcomeScreen(),
+      child: ListenableBuilder(
+        listenable: _store,
+        builder: (context, _) => MaterialApp(
+          title: appName,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
+          themeMode: _store.themeMode,
+          builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+            value: const SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              systemNavigationBarColor: Colors.transparent,
+            ),
+            child: PhoneFrame(child: child!),
+          ),
+          home: const SplashScreen(),
+        ),
       ),
     );
   }

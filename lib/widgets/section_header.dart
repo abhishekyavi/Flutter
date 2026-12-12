@@ -3,25 +3,40 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 
 class SectionHeader extends StatelessWidget {
-  const SectionHeader({super.key, required this.title, this.trailing});
+  const SectionHeader({
+    super.key,
+    required this.title,
+    this.trailing,
+    this.onTrailingTap,
+    this.padding = const EdgeInsets.fromLTRB(20, 24, 20, 12),
+  });
 
   final String title;
   final String? trailing;
+  final VoidCallback? onTrailingTap;
+  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: 12),
+      padding: padding,
       child: Row(
         children: [
-          Expanded(child: Text(title, style: textTheme.titleMedium)),
+          Expanded(
+            child: Text(
+              title,
+              style: context.text.titleMedium?.copyWith(fontSize: 17),
+            ),
+          ),
           if (trailing != null)
-            Text(
-              trailing!,
-              style: textTheme.bodySmall?.copyWith(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w600,
+            GestureDetector(
+              onTap: onTrailingTap,
+              child: Text(
+                trailing!,
+                style: context.text.bodySmall?.copyWith(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
         ],

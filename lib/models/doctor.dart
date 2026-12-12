@@ -1,44 +1,31 @@
 import '../utils/formatters.dart';
 
-enum Specialty {
-  general('General', 'General Physician'),
-  pediatrics('Pediatrics', 'Pediatrician'),
-  cardiology('Cardiology', 'Cardiologist'),
-  dermatology('Dermatology', 'Dermatologist'),
-  orthopedics('Orthopedics', 'Orthopedic Surgeon'),
-  ent('ENT', 'ENT Specialist');
-
-  const Specialty(this.label, this.title);
-
-  /// Short name used for filter chips.
-  final String label;
-
-  /// Job title shown under a doctor's name.
-  final String title;
-}
-
 class Doctor {
   const Doctor({
-    required this.id,
     required this.name,
+    required this.credentials,
     required this.specialty,
     required this.experienceYears,
     required this.rating,
     required this.reviewCount,
-    required this.fee,
+    required this.patientsTreated,
     required this.bio,
+    required this.qualifications,
+    required this.languages,
   });
 
-  final int id;
   final String name;
-  final Specialty specialty;
+
+  /// e.g. "BDS, MDS (Prosthodontics)".
+  final String credentials;
+  final String specialty;
   final int experienceYears;
   final double rating;
   final int reviewCount;
-
-  /// Consultation fee in rupees.
-  final int fee;
+  final String patientsTreated;
   final String bio;
+  final List<String> qualifications;
+  final List<String> languages;
 
   String get initials => initialsOf(name);
 }

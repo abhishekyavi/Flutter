@@ -1,4 +1,4 @@
-# Run the CareWell Clinic demo app
+# Run the BrightSmile Practice demo app
 
 ## Start the app
 

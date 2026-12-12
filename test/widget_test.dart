@@ -1,252 +1,416 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hello_world/data/demo_data.dart';
 import 'package:hello_world/main.dart';
-import 'package:hello_world/widgets/slot_chip.dart';
+import 'package:hello_world/models/appointment.dart';
+import 'package:hello_world/models/payment.dart';
+import 'package:hello_world/state/practice_store.dart';
+import 'package:hello_world/utils/formatters.dart';
+import 'package:hello_world/widgets/floating_nav_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
-// Saturday, so tomorrow (Sunday) is closed and the first bookable day is Monday.
-final _now = DateTime(2026, 12, 12, 10);
-final _monday = DateTime(2026, 12, 14);
-const _phone = Size(390, 844);
+/// Wednesday 16 Dec 2026, 10:40 AM: a working day mid-morning.
+final fixedNow = DateTime(2026, 12, 16, 10, 40);
+DateTime clock() => fixedNow;
 
-Future<void> _pumpApp(WidgetTester tester, {Size size = _phone}) async {
+/// A second store on the same clock gives the expected numbers.
+PracticeStore expectedStore() => PracticeStore(clock: clock);
+
+void setSize(WidgetTester tester, Size size) {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(ClinicApp(clock: () => _now));
 }
 
-Future<void> _tap(WidgetTester tester, Finder finder) async {
-  await tester.ensureVisible(finder);
+Future<void> launch(
+  WidgetTester tester, {
+  Size size = const Size(390, 844),
+  ThemeMode theme = ThemeMode.light,
+}) async {
+  setSize(tester, size);
+  await tester.pumpWidget(PracticeApp(clock: clock, themeMode: theme));
   await tester.pumpAndSettle();
-  await tester.tap(finder);
+}
+
+Future<void> signIn(
+  WidgetTester tester, {
+  Size size = const Size(390, 844),
+  ThemeMode theme = ThemeMode.light,
+}) async {
+  await launch(tester, size: size, theme: theme);
+  await tester.tap(find.text('Use demo PIN'));
+  await tester.pump(const Duration(seconds: 1));
   await tester.pumpAndSettle();
 }
 
-Future<void> _openCreateAccount(WidgetTester tester) =>
-    _tap(tester, find.text('Get Started'));
+Finder navItem(String label) => find.descendant(
+      of: find.byType(FloatingNavBar),
+      matching: find.text(label),
+    );
 
-Future<void> _createDemoAccount(WidgetTester tester) async {
-  await _openCreateAccount(tester);
-  await _tap(tester, find.text('Fill demo data'));
-  await _tap(tester, find.text('Create Account'));
+Future<void> openTab(WidgetTester tester, String label) async {
+  await tester.tap(navItem(label));
+  await tester.pumpAndSettle();
 }
 
-String _slotLabel(TimeOfDay slot) {
-  final hour = slot.hourOfPeriod == 0 ? 12 : slot.hourOfPeriod;
-  final minute = slot.minute.toString().padLeft(2, '0');
-  return '$hour:$minute ${slot.period == DayPeriod.am ? 'AM' : 'PM'}';
-}
-
-Iterable<TimeOfDay> get _allSlots => slotGroups.expand((group) => group.slots);
-
-SlotChip _chip(WidgetTester tester, TimeOfDay slot) =>
-    tester.widget(find.widgetWithText(SlotChip, _slotLabel(slot)));
-
-ElevatedButton _confirmButton(WidgetTester tester) =>
-    tester.widget(find.widgetWithText(ElevatedButton, 'Confirm Booking'));
+PracticeStore storeOf(WidgetTester tester) =>
+    PracticeScope.read(tester.element(find.byType(Scaffold).last));
 
 void main() {
-  final doctor = demoDoctors.first;
-  final bookedSlot =
-      _allSlots.firstWhere((slot) => isDemoSlotBooked(doctor, _monday, slot));
-  final freeSlot =
-      _allSlots.firstWhere((slot) => !isDemoSlotBooked(doctor, _monday, slot));
+  group('Sign in', () {
+    testWidgets('typing any 4-digit PIN signs in after loading', (
+      tester,
+    ) async {
+      await launch(tester);
+      expect(find.text(appName), findsWidgets);
+      expect(find.text(dentist.name), findsOneWidget);
+      expect(find.text('Enter your 4-digit PIN'), findsOneWidget);
 
-  group('Create account', () {
-    testWidgets('shows errors when the form is empty', (tester) async {
-      await _pumpApp(tester);
-      await _openCreateAccount(tester);
-
-      await _tap(tester, find.text('Create Account'));
-
-      expect(find.text('Please enter your full name'), findsOneWidget);
-      expect(find.text('Please enter your phone number'), findsOneWidget);
-      expect(find.text('Please enter your email'), findsOneWidget);
-      expect(find.text('Please select your date of birth'), findsOneWidget);
-      expect(find.text('Please select a gender'), findsOneWidget);
-      expect(find.text('Please create a password'), findsOneWidget);
-
-      await _tap(tester, find.text('Fill demo data'));
-      expect(find.textContaining('Please '), findsNothing);
-    });
-
-    testWidgets('rejects invalid phone, email and password', (tester) async {
-      await _pumpApp(tester);
-      await _openCreateAccount(tester);
-
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Phone number'),
-        '12ab',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Email'),
-        'rohan@example..com',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Password'),
-        'short',
-      );
-      await _tap(tester, find.text('Create Account'));
-
-      expect(find.text('Enter a valid phone number'), findsOneWidget);
-      expect(find.text('Enter a valid email address'), findsOneWidget);
-      expect(
-        find.text('Use at least 8 characters, including a number'),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('fill demo data, then create the account', (tester) async {
-      await _pumpApp(tester);
-      await _openCreateAccount(tester);
-
-      await _tap(tester, find.text('Fill demo data'));
-
-      expect(find.text(demoPatientName), findsOneWidget);
-      expect(find.text(demoPatientPhone), findsOneWidget);
-      expect(find.text(demoPatientEmail), findsOneWidget);
-      expect(find.text('15 Jun 1990'), findsOneWidget);
-
-      final button = find.text('Create Account');
-      await tester.ensureVisible(button);
-      await tester.pumpAndSettle();
-      await tester.tap(button);
-      await tester.pump(const Duration(milliseconds: 100));
+      for (final digit in ['1', '9', '7', '3']) {
+        await tester.tap(find.text(digit));
+        await tester.pump();
+      }
+      expect(find.text('Signing you in…'), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
+      expect(find.text('Dr. Ananya'), findsOneWidget);
+      expect(find.byType(FloatingNavBar), findsOneWidget);
+    });
+
+    testWidgets('"Use demo PIN" signs in', (tester) async {
+      await signIn(tester);
       expect(find.text('Good morning,'), findsOneWidget);
-      expect(find.text('Rohan'), findsOneWidget);
+      expect(find.text('NEXT PATIENT'), findsOneWidget);
     });
   });
 
-  group('Find a doctor', () {
-    testWidgets('filters doctors by specialty and search', (tester) async {
-      await _pumpApp(tester);
-      await _createDemoAccount(tester);
-      expect(find.text('${demoDoctors.length} found'), findsOneWidget);
+  group('Today dashboard', () {
+    testWidgets('summary cards match the fixed-clock data', (tester) async {
+      final s = expectedStore();
+      expect(s.todaysCount, 9);
+      expect(s.newTodayCount, 2);
+      expect(s.returningTodayCount, 7);
+      expect(s.collectedToday, greaterThan(0));
+      expect(s.pendingDues, greaterThan(0));
 
-      await _tap(tester, find.text('Cardiology'));
-      expect(find.text('2 found'), findsOneWidget);
-      expect(find.text('Dr. Arjun Kapoor'), findsOneWidget);
-      expect(find.text('Dr. Vivek Rao'), findsOneWidget);
-      expect(find.text('Dr. Meera Iyer'), findsNothing);
+      await signIn(tester);
+      expect(find.text("Today's appointments"), findsOneWidget);
+      expect(find.text('9'), findsOneWidget);
+      expect(find.text('2 new'), findsOneWidget);
+      expect(find.text('7 returning'), findsOneWidget);
 
-      await _tap(tester, find.text('All'));
-      await tester.enterText(find.byType(TextField), 'sana');
+      await tester.drag(
+          find.text("Today's appointments"), const Offset(-500, 0));
       await tester.pumpAndSettle();
-      expect(find.text('1 found'), findsOneWidget);
-      expect(find.text('Dr. Sana Qureshi'), findsOneWidget);
+      expect(find.text(formatInr(s.collectedToday)), findsWidgets);
+      expect(find.text(formatInr(s.pendingDues)), findsOneWidget);
+    });
+
+    testWidgets('next patient card and a time-ordered timeline', (
+      tester,
+    ) async {
+      final s = expectedStore();
+      final next = s.nextPatient!;
+      expect(next.patient.name, 'Tanvi Chavan');
+      expect(s.currentAppointment!.patient.name, 'Priya Sharma');
+
+      await signIn(tester, size: const Size(390, 2600));
+      expect(find.text('in 50 min'), findsOneWidget);
+      expect(find.text(next.patient.name), findsWidgets);
+      expect(find.text('New patient'), findsOneWidget);
+
+      final names = [for (final a in s.todaysAppointments) a.patient.name];
+      final times = [for (final a in s.todaysAppointments) a.dateTime];
+      expect(times, [...times]..sort());
+      double top(String name) => tester.getTopLeft(find.text(name).last).dy;
+      for (var i = 1; i < names.length; i++) {
+        expect(top(names[i]), greaterThan(top(names[i - 1])));
+      }
+      expect(find.text('Cancelled'), findsOneWidget);
+      expect(find.text('In chair'), findsOneWidget);
+      expect(find.text('Completed'), findsOneWidget);
+      expect(find.text('Now\n10:40 AM'), findsOneWidget);
+    });
+  });
+
+  group('Schedule', () {
+    testWidgets('day view shows slot groups, booked and free slots', (
+      tester,
+    ) async {
+      await signIn(tester);
+      await openTab(tester, 'Schedule');
+      expect(find.text('Morning'), findsOneWidget);
+      expect(find.text('9 booked'), findsOneWidget);
+      expect(find.text('Ananya Rao'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Free slot').first, 300);
+      expect(find.text('Free slot'), findsWidgets);
+    });
+
+    testWidgets('Sundays are closed; week view totals each day', (
+      tester,
+    ) async {
+      final s = expectedStore();
+      await signIn(tester);
+      await openTab(tester, 'Schedule');
+      await tester.tap(find.bySemanticsLabel(RegExp(r'^Sun, 20 Dec 2026')));
+      await tester.pumpAndSettle();
+      expect(find.text('Clinic closed on Sundays'), findsOneWidget);
+
+      await tester.tap(find.text('Week'));
+      await tester.pumpAndSettle();
+      final total =
+          s.weekOf(s.today).fold(0, (sum, d) => sum + s.bookedCountOn(d));
+      expect(find.text('$total appointments this week'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Closed'), 300);
+      expect(find.text('Closed'), findsOneWidget);
+    });
+  });
+
+  group('Patients', () {
+    testWidgets('search by name and phone', (tester) async {
+      await signIn(tester);
+      await openTab(tester, 'Patients');
+      await tester.enterText(find.byType(TextField), 'priya');
+      await tester.pumpAndSettle();
+      expect(find.text('Priya Sharma'), findsOneWidget);
+      expect(find.text('1 shown · sorted by next visit'), findsOneWidget);
+
+      final phone = demoPatients[2].phone.replaceAll(RegExp(r'\D'), '');
+      await tester.enterText(
+        find.byType(TextField),
+        phone.substring(phone.length - 5),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(demoPatients[2].name), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), 'zzz');
       await tester.pumpAndSettle();
-      expect(find.text('No doctors found'), findsOneWidget);
+      expect(find.text('No patients found'), findsOneWidget);
+    });
+
+    testWidgets('every filter chip shows the matching patients', (
+      tester,
+    ) async {
+      final s = expectedStore();
+      await signIn(tester);
+      await openTab(tester, 'Patients');
+      for (final filter in PatientFilter.values) {
+        final expected = s.filteredPatients(filter: filter);
+        expect(expected, isNotEmpty, reason: filter.label);
+        final chip = find.byKey(ValueKey('filter-${filter.name}'));
+        await tester.ensureVisible(chip);
+        await tester.pumpAndSettle();
+        await tester.tap(chip);
+        await tester.pumpAndSettle();
+        expect(
+          find.text('${expected.length} shown · sorted by next visit'),
+          findsOneWidget,
+          reason: filter.label,
+        );
+        expect(find.text(expected.first.name), findsOneWidget);
+      }
+      expect(s.filteredPatients(filter: PatientFilter.activeToday).length, 9);
+      expect(
+        s.filteredPatients(filter: PatientFilter.newPatients).length +
+            s.filteredPatients(filter: PatientFilter.returning).length,
+        s.patients.length,
+      );
     });
   });
 
-  group('Booking', () {
-    testWidgets('booked slots and closed days cannot be selected',
-        (tester) async {
-      await _pumpApp(tester);
-      await _createDemoAccount(tester);
-      await _tap(tester, find.text(doctor.name));
+  testWidgets('patient profile tabs: visits, services and payments', (
+    tester,
+  ) async {
+    final s = expectedStore();
+    final priya = s.patients.first;
+    await signIn(tester);
+    await openTab(tester, 'Patients');
+    await tester.enterText(find.byType(TextField), 'Priya');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Priya Sharma'));
+    await tester.pumpAndSettle();
 
-      expect(_chip(tester, bookedSlot).booked, isTrue);
-      await _tap(tester, find.text(_slotLabel(bookedSlot)));
-      expect(_chip(tester, bookedSlot).selected, isFalse);
-      expect(_confirmButton(tester).onPressed, isNull);
+    expect(find.text('Medical alerts'), findsOneWidget);
+    expect(find.text('• Allergic to penicillin'), findsOneWidget);
+    expect(find.text('Root canal, lower left molar'), findsOneWidget);
+    expect(find.text('Sitting ${s.sittingsDone(s.planOf(priya)!)} of 3 done'),
+        findsOneWidget);
 
-      final semantics = tester.ensureSemantics();
-      expect(
-        tester
-            .getSemantics(find.widgetWithText(SlotChip, _slotLabel(freeSlot))),
-        matchesSemantics(
-          label: _slotLabel(freeSlot),
-          isButton: true,
-          hasEnabledState: true,
-          isEnabled: true,
-          hasSelectedState: true,
-          hasTapAction: true,
-        ),
-      );
-      semantics.dispose();
+    await tester.tap(find.widgetWithText(Tab, 'Visits'));
+    await tester.pumpAndSettle();
+    final visits = s.visitsOf(priya);
+    expect(find.text(visits.first.service.name), findsWidgets);
+    expect(find.text('First visit'), findsWidgets);
 
-      await _tap(tester, find.text(_slotLabel(freeSlot)));
-      expect(_chip(tester, freeSlot).selected, isTrue);
-      expect(_confirmButton(tester).onPressed, isNotNull);
+    await tester.tap(find.widgetWithText(Tab, 'Services'));
+    await tester.pumpAndSettle();
+    for (final h in s.servicesTaken(priya)) {
+      expect(find.text(h.service.name), findsWidgets);
+      expect(find.text('×${h.count}'), findsWidgets);
+    }
 
-      // Sunday is closed: tapping it keeps Monday and the chosen slot.
-      await _tap(tester, find.text('Closed'));
-      expect(
-        find.text('Mon, 14 Dec 2026 • ${_slotLabel(freeSlot)}'),
-        findsOneWidget,
-      );
-    });
+    await tester.tap(find.widgetWithText(Tab, 'Payments'));
+    await tester.pumpAndSettle();
+    expect(find.text('Total paid'), findsOneWidget);
+    expect(find.text(formatInr(s.paidBy(priya))), findsOneWidget);
+    expect(find.text(formatInr(s.dueOf(priya))), findsOneWidget);
+    expect(find.textContaining(s.invoicesOf(priya).first.id), findsOneWidget);
+  });
 
-    testWidgets('book a slot and see the confirmation', (tester) async {
-      await _pumpApp(tester);
-      await _createDemoAccount(tester);
-      await _tap(tester, find.text(doctor.name));
+  testWidgets('check in → start → complete updates the dashboard', (
+    tester,
+  ) async {
+    final s = expectedStore();
+    final price = s.nextPatient!.service.price;
+    await signIn(tester);
 
-      await _tap(tester, find.text(_slotLabel(freeSlot)));
-      await tester.enterText(find.byType(TextField), 'Annual check-up');
-      await _tap(tester, find.text('Confirm Booking'));
+    await tester.tap(find.text('NEXT PATIENT'));
+    await tester.pumpAndSettle();
+    expect(find.text('Appointment'), findsOneWidget);
+    expect(find.text('Pain while chewing on the right side'), findsOneWidget);
 
-      expect(find.text('Appointment Confirmed!'), findsOneWidget);
-      expect(find.textContaining(RegExp(r'CW-\d{4}')), findsOneWidget);
-      expect(find.text(doctor.name), findsOneWidget);
-      expect(find.text(doctor.specialty.title), findsOneWidget);
-      expect(find.text('Mon, 14 Dec 2026'), findsOneWidget);
-      expect(find.text(_slotLabel(freeSlot)), findsOneWidget);
-      expect(find.text(demoPatientName), findsOneWidget);
-      expect(find.text('₹${doctor.fee}'), findsOneWidget);
-      expect(find.text(clinicAddress), findsOneWidget);
-      expect(find.text('Annual check-up'), findsOneWidget);
+    await tester.tap(find.text('Check in'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start visit'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Complete visit'));
+    await tester.pumpAndSettle();
 
-      await _tap(tester, find.text('Add to Calendar'));
-      expect(
-        find.text('Add to Calendar is not available in this demo.'),
-        findsOneWidget,
-      );
-      await tester.pump(const Duration(seconds: 5));
-      await tester.pumpAndSettle();
+    expect(find.text('Record payment'), findsWidgets);
+    expect(find.text('Record ${formatInr(price)}'), findsOneWidget);
+    await tester.tap(find.text('Card'));
+    await tester.tap(find.text('Record ${formatInr(price)}'));
+    await tester.pump();
+    await tester.pumpAndSettle();
+    expect(find.text('Visit completed'), findsNothing);
 
-      await _tap(tester, find.text('Back to Home'));
-      expect(find.text('Upcoming appointment'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 done · 7 to go'), findsOneWidget);
+    final store = storeOf(tester);
+    expect(store.collectedToday, s.collectedToday + price);
+    expect(store.recentPayments(1).single.method, PaymentMethod.card);
+    expect(store.nextPatient!.patient.name, isNot('Tanvi Chavan'));
+  });
 
-      // The slot just booked is no longer available.
-      await _tap(tester, find.text(doctor.name).last);
-      expect(_chip(tester, freeSlot).booked, isTrue);
-    });
+  testWidgets('record payment for a due invoice clears the due', (
+    tester,
+  ) async {
+    await signIn(tester);
+    final store = storeOf(tester);
+    final invoice = store.outstandingInvoices.first;
+    final patient = invoice.patient;
+    final dueBefore = store.dueOf(patient);
+    final pendingBefore = store.pendingDues;
+    final balance = store.balanceOf(invoice);
+
+    store.recordPayment(invoice, balance, PaymentMethod.upi);
+    expect(store.dueOf(patient), dueBefore - balance);
+    expect(store.pendingDues, pendingBefore - balance);
+    expect(store.statusOf(invoice), InvoiceStatus.paid);
+
+    // Completing without paying adds the visit's price to the dues.
+    final next = store.nextPatient!;
+    store
+      ..checkIn(next.id)
+      ..startVisit(next.id);
+    final created = store.complete(next.id);
+    expect(store.pendingDues, pendingBefore - balance + created.amount);
+    expect(store.statusOf(created), InvoiceStatus.due);
+    expect(store.appointmentById(next.id).status, AppointmentStatus.completed);
+
+    await openTab(tester, 'Payments');
+    expect(find.text('Outstanding dues'), findsOneWidget);
+    expect(find.text(formatInr(store.collectedThisMonth)), findsWidgets);
+  });
+
+  testWidgets('More: dark mode toggle and reset demo data', (tester) async {
+    await signIn(tester);
+    final store = storeOf(tester);
+    store.markNoShow(store.nextPatient!.id);
+    await openTab(tester, 'More');
+    await tester.tap(find.text('Dark'));
+    await tester.pumpAndSettle();
+    expect(store.themeMode, ThemeMode.dark);
+    await tester.scrollUntilVisible(find.text('Reset demo data'), 200);
+    await tester.tap(find.text('Reset demo data'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reset'));
+    await tester.pumpAndSettle();
+    expect(store.nextPatient!.patient.name, 'Tanvi Chavan');
+  });
+
+  test('new vs returning follows completed visits before the appointment', () {
+    final s = expectedStore();
+    for (final a in s.todaysAppointments) {
+      final hadVisit = s.visitsOf(a.patient).any(
+            (v) =>
+                v.status == AppointmentStatus.completed &&
+                v.dateTime.isBefore(a.dateTime),
+          );
+      expect(s.isNewFor(a), !hadVisit, reason: a.patient.name);
+    }
+  });
+
+  test('demo data is deterministic for the same clock', () {
+    final a = expectedStore();
+    final b = expectedStore();
+    expect(a.collectedThisMonth, b.collectedThisMonth);
+    expect(a.pendingDues, b.pendingDues);
+    expect(
+      [for (final x in a.appointmentsOn(addDays(a.today, 3))) x.id],
+      [for (final x in b.appointmentsOn(addDays(b.today, 3))) x.id],
+    );
   });
 
   group('Layout', () {
-    for (final size in const [Size(360, 800), _phone, Size(820, 1180)]) {
-      testWidgets('full flow has no overflow at ${size.width}x${size.height}',
-          (tester) async {
-        await _pumpApp(tester, size: size);
-        await _openCreateAccount(tester);
-        await _tap(tester, find.text('Create Account'));
-        await _tap(tester, find.text('Fill demo data'));
-        await _tap(tester, find.text('Create Account'));
-        await _tap(tester, find.text(doctor.name));
-        await _tap(tester, find.text(_slotLabel(freeSlot)));
-        await _tap(tester, find.text('Confirm Booking'));
-        expect(find.text('Appointment Confirmed!'), findsOneWidget);
-      });
-    }
+    for (final (name, size) in const [
+      ('360×800', Size(360, 800)),
+      ('390×844', Size(390, 844)),
+      ('desktop', Size(1280, 800)),
+    ]) {
+      for (final theme in [ThemeMode.light, ThemeMode.dark]) {
+        testWidgets('every screen fits at $name (${theme.name})', (
+          tester,
+        ) async {
+          await signIn(tester, size: size, theme: theme);
+          expect(tester.takeException(), isNull);
+          for (final tab in ['Schedule', 'Patients', 'Payments', 'More']) {
+            await openTab(tester, tab);
+            expect(tester.takeException(), isNull, reason: tab);
+          }
+          await openTab(tester, 'Schedule');
+          await tester.tap(find.text('Week'));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
 
-    testWidgets('create account form fits with the keyboard open',
-        (tester) async {
-      await _pumpApp(tester, size: const Size(360, 800));
-      await _openCreateAccount(tester);
-      tester.view.viewInsets = const FakeViewPadding(bottom: 320);
-      await tester.tap(find.widgetWithText(TextFormField, 'Full name'));
-      await tester.pumpAndSettle();
-      await _tap(tester, find.text('Create Account'));
-      expect(find.text('Please create a password'), findsOneWidget);
-    });
+          await openTab(tester, 'Patients');
+          await tester.enterText(find.byType(TextField), 'Rajesh');
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Rajesh Iyer'));
+          await tester.pumpAndSettle();
+          for (final tab in ['Visits', 'Services', 'Payments']) {
+            await tester.tap(find.widgetWithText(Tab, tab));
+            await tester.pumpAndSettle();
+            expect(tester.takeException(), isNull, reason: tab);
+          }
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+
+          await openTab(tester, 'Today');
+          await tester.tap(find.text('NEXT PATIENT'));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          await tester.tap(find.byTooltip('Back'));
+          await tester.pumpAndSettle();
+
+          await tester.tap(find.byTooltip('Add appointment'));
+          await tester.pumpAndSettle();
+          expect(find.text('New appointment'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
   });
 }

@@ -1,5 +1,5 @@
 name: hello_world
-description: CareWell Clinic, a demo app for patient sign-up and doctor appointment booking.
+description: BrightSmile Practice, a demo companion app for a dentist to track patients, appointments and payments.
 publish_to: 'none'
 version: 1.0.0+1
 
