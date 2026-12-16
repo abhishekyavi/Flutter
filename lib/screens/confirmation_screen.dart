@@ -2,7 +2,7 @@ import 'dart:ui' show PathMetric;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../data/demo_data.dart';
+import '../config/branding_scope.dart';
 import '../models/appointment.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
@@ -48,6 +48,7 @@ class _ConfirmationScreenState extends State<ConfirmationScreen>
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
     final content = CurvedAnimation(
       parent: _controller,
       curve: const Interval(0.35, 1, curve: Curves.easeOutCubic),
@@ -100,13 +101,13 @@ class _ConfirmationScreenState extends State<ConfirmationScreen>
                                 vertical: 6,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.mint,
+                                color: colorScheme.primaryContainer,
                                 borderRadius: BorderRadius.circular(30),
                               ),
                               child: Text(
                                 'Booking ID  ${widget.appointment.bookingId}',
-                                style: const TextStyle(
-                                  color: AppColors.primary,
+                                style: TextStyle(
+                                  color: colorScheme.primary,
                                   fontWeight: FontWeight.w600,
                                   letterSpacing: 0.3,
                                 ),
@@ -252,6 +253,7 @@ class _TicketCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final branding = BrandingScope.of(context);
     final doctor = appointment.doctor;
     return Container(
       decoration: BoxDecoration(
@@ -357,10 +359,10 @@ class _TicketCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.md),
-                const _InfoTile(
+                _InfoTile(
                   icon: Icons.location_on_outlined,
-                  label: clinicName,
-                  value: clinicAddress,
+                  label: branding.clinicName,
+                  value: branding.address,
                 ),
                 if (appointment.reason != null) ...[
                   const SizedBox(height: AppSpacing.md),
@@ -393,16 +395,17 @@ class _InfoTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: AppColors.mint,
+            color: colorScheme.primaryContainer,
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Icon(icon, size: 18, color: AppColors.primary),
+          child: Icon(icon, size: 18, color: colorScheme.primary),
         ),
         const SizedBox(width: 10),
         Expanded(

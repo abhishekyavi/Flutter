@@ -4,9 +4,7 @@ import '../models/doctor.dart';
 
 // Everything in this file is fictional demo data.
 
-const clinicName = 'CareWell Clinic';
-const clinicTagline = 'Care that fits your schedule';
-const clinicAddress = '2nd Floor, Lakeview Plaza, MG Road, Bengaluru 560001';
+// Clinic name, tagline and address come from the active DoctorBranding.
 
 const demoDoctors = [
   Doctor(

@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hello_world/config/brandings.dart';
+import 'package:hello_world/config/doctor_branding.dart';
 import 'package:hello_world/data/demo_data.dart';
 import 'package:hello_world/main.dart';
 import 'package:hello_world/widgets/slot_chip.dart';
@@ -9,11 +11,19 @@ final _now = DateTime(2026, 12, 12, 10);
 final _monday = DateTime(2026, 12, 14);
 const _phone = Size(390, 844);
 
-Future<void> _pumpApp(WidgetTester tester, {Size size = _phone}) async {
+Future<void> _pumpApp(
+  WidgetTester tester, {
+  Size size = _phone,
+  DoctorBranding? branding,
+}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(ClinicApp(clock: () => _now));
+  await tester.pumpWidget(
+    branding == null
+        ? ClinicApp(clock: () => _now)
+        : ClinicApp(branding: branding, clock: () => _now),
+  );
 }
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
@@ -199,7 +209,7 @@ void main() {
       expect(find.text(_slotLabel(freeSlot)), findsOneWidget);
       expect(find.text(demoPatientName), findsOneWidget);
       expect(find.text('₹${doctor.fee}'), findsOneWidget);
-      expect(find.text(clinicAddress), findsOneWidget);
+      expect(find.text(DoctorBrandings.carewell.address), findsOneWidget);
       expect(find.text('Annual check-up'), findsOneWidget);
 
       await _tap(tester, find.text('Add to Calendar'));
@@ -217,6 +227,47 @@ void main() {
       await _tap(tester, find.text(doctor.name).last);
       expect(_chip(tester, freeSlot).booked, isTrue);
     });
+  });
+
+  group('Branding', () {
+    testWidgets('defaults to the CareWell branding', (tester) async {
+      await _pumpApp(tester);
+      final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+      expect(app.title, DoctorBrandings.carewell.clinicName);
+      expect(find.text(DoctorBrandings.carewell.clinicName), findsOneWidget);
+      expect(
+        app.theme!.colorScheme.primary,
+        DoctorBrandings.carewell.primaryColor,
+      );
+    });
+
+    for (final branding in [
+      DoctorBrandings.drSharma,
+      DoctorBrandings.drPatel
+    ]) {
+      testWidgets(
+          '${branding.tenantId} flavor shows its name, colors and '
+          'address', (tester) async {
+        await _pumpApp(tester, branding: branding);
+        final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+        expect(app.title, branding.clinicName);
+        expect(app.theme!.colorScheme.primary, branding.primaryColor);
+        expect(app.theme!.colorScheme.secondary, branding.accentColor);
+        expect(app.theme!.colorScheme.primaryContainer, branding.mintColor);
+        expect(find.text(branding.clinicName), findsOneWidget);
+        expect(find.text(branding.tagline), findsOneWidget);
+        expect(
+          find.text(DoctorBrandings.carewell.clinicName),
+          findsNothing,
+        );
+
+        await _createDemoAccount(tester);
+        await _tap(tester, find.text(doctor.name));
+        await _tap(tester, find.text(_slotLabel(freeSlot)));
+        await _tap(tester, find.text('Confirm Booking'));
+        expect(find.text(branding.address), findsOneWidget);
+      });
+    }
   });
 
   group('Layout', () {

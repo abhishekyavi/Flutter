@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../config/branding_scope.dart';
 import '../data/demo_data.dart';
 import '../models/doctor.dart';
 import '../state/clinic_store.dart';
@@ -194,12 +195,17 @@ class _ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.paddingOf(context).top;
+    final branding = BrandingScope.of(context);
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF14A3A8), AppColors.primary, AppColors.primaryDark],
+          colors: [
+            branding.primaryLightColor,
+            branding.primaryColor,
+            branding.primaryDarkColor,
+          ],
         ),
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
       ),
@@ -353,6 +359,7 @@ class _DateTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
     final foreground = selected
         ? Colors.white
         : enabled
@@ -367,18 +374,18 @@ class _DateTile extends StatelessWidget {
         width: 62,
         decoration: BoxDecoration(
           color: selected
-              ? AppColors.primary
+              ? primary
               : enabled
                   ? Colors.white
                   : AppColors.disabled,
           borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(
-            color: selected ? AppColors.primary : AppColors.border,
+            color: selected ? primary : AppColors.border,
           ),
           boxShadow: selected
               ? [
                   BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.3),
+                    color: primary.withValues(alpha: 0.3),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),
@@ -456,7 +463,7 @@ class _BookingBar extends StatelessWidget {
                       size: 18,
                       color: summary == null
                           ? AppColors.textSecondary
-                          : AppColors.primary,
+                          : Theme.of(context).colorScheme.primary,
                     ),
                     const SizedBox(width: 8),
                     Expanded(

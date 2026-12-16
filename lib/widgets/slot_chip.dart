@@ -19,10 +19,11 @@ class SlotChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
     final background = booked
         ? AppColors.disabled
         : selected
-            ? AppColors.primary
+            ? primary
             : Colors.white;
     final foreground = booked
         ? AppColors.textSecondary.withValues(alpha: 0.6)
@@ -43,12 +44,12 @@ class SlotChip extends StatelessWidget {
           color: background,
           borderRadius: BorderRadius.circular(AppRadius.sm),
           border: Border.all(
-            color: selected ? AppColors.primary : AppColors.border,
+            color: selected ? primary : AppColors.border,
           ),
           boxShadow: selected
               ? [
                   BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.3),
+                    color: primary.withValues(alpha: 0.3),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),

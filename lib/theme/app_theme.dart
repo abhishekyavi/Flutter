@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../config/doctor_branding.dart';
+
+/// Neutral colors shared by every flavor. Brand colors come from
+/// [DoctorBranding] via the theme's color scheme.
 abstract final class AppColors {
-  static const primary = Color(0xFF0E7C86);
-  static const primaryDark = Color(0xFF075961);
-  static const accent = Color(0xFFFF8A65);
-  static const mint = Color(0xFFE2F3F1);
   static const background = Color(0xFFF5F7FA);
   static const surface = Colors.white;
   static const textPrimary = Color(0xFF1A2633);
@@ -53,11 +53,12 @@ abstract final class AppShadows {
 abstract final class AppTheme {
   static const double maxContentWidth = 480;
 
-  static ThemeData light() {
+  static ThemeData fromBranding(DoctorBranding b) {
     final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
-      primary: AppColors.primary,
-      secondary: AppColors.accent,
+      seedColor: b.primaryColor,
+      primary: b.primaryColor,
+      secondary: b.accentColor,
+      primaryContainer: b.mintColor,
       surface: AppColors.surface,
     );
     final base = ThemeData(
@@ -123,7 +124,7 @@ abstract final class AppTheme {
         border: inputBorder,
         enabledBorder: inputBorder,
         focusedBorder: inputBorder.copyWith(
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+          borderSide: BorderSide(color: b.primaryColor, width: 1.5),
         ),
         errorBorder: inputBorder.copyWith(
           borderSide: BorderSide(color: colorScheme.error),
@@ -134,9 +135,9 @@ abstract final class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
+          backgroundColor: b.primaryColor,
           foregroundColor: Colors.white,
-          disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.35),
+          disabledBackgroundColor: b.primaryColor.withValues(alpha: 0.35),
           disabledForegroundColor: Colors.white,
           minimumSize: const Size.fromHeight(56),
           elevation: 0,
@@ -152,7 +153,7 @@ abstract final class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.primary,
+          foregroundColor: b.primaryColor,
           minimumSize: const Size.fromHeight(52),
           side: const BorderSide(color: AppColors.border),
           backgroundColor: Colors.white,
@@ -168,7 +169,7 @@ abstract final class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.primary,
+          foregroundColor: b.primaryColor,
           textStyle: const TextStyle(
             fontFamily: 'Poppins',
             fontWeight: FontWeight.w600,
@@ -177,7 +178,7 @@ abstract final class AppTheme {
       ),
       chipTheme: base.chipTheme.copyWith(
         backgroundColor: Colors.white,
-        selectedColor: AppColors.primary,
+        selectedColor: b.primaryColor,
         side: const BorderSide(color: AppColors.border),
         labelStyle: const TextStyle(
           fontFamily: 'Poppins',
@@ -198,7 +199,7 @@ abstract final class AppTheme {
         style: SegmentedButton.styleFrom(
           backgroundColor: AppColors.background,
           foregroundColor: AppColors.textPrimary,
-          selectedBackgroundColor: AppColors.primary,
+          selectedBackgroundColor: b.primaryColor,
           selectedForegroundColor: Colors.white,
           side: const BorderSide(color: AppColors.border),
           textStyle: const TextStyle(
