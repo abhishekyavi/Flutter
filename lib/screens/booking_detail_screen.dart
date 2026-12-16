@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/clinic_backend.dart';
 import '../models/appointment.dart';
 import '../state/clinic_store.dart';
 import '../theme/app_theme.dart';
@@ -43,8 +44,16 @@ class BookingDetailScreen extends StatelessWidget {
       ),
     );
     if (confirmed == true && context.mounted) {
-      store.cancel(bookingId);
-      _showMessage(context, 'Booking $bookingId cancelled.');
+      try {
+        await store.cancel(bookingId);
+        if (context.mounted) {
+          _showMessage(context, 'Booking $bookingId cancelled.');
+        }
+      } on ClinicApiException catch (e) {
+        if (context.mounted) {
+          _showMessage(context, e.message);
+        }
+      }
     }
   }
 

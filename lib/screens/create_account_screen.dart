@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../config/branding_scope.dart';
+import '../data/clinic_backend.dart';
 import '../data/demo_data.dart';
 import '../models/patient.dart';
 import '../state/clinic_store.dart';
@@ -10,6 +11,7 @@ import '../widgets/fade_slide_route.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/responsive_center.dart';
 import 'home_screen.dart';
+import 'otp_screen.dart';
 
 // Screen 2: the patient creates an account.
 class CreateAccountScreen extends StatefulWidget {
@@ -124,20 +126,45 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
       return;
     }
     setState(() => _isSubmitting = true);
-    // Simulates a network call so the demo feels real.
-    await Future<void>.delayed(const Duration(seconds: 1));
+    final store = ClinicScope.of(context);
+    final phone = _phoneController.text.trim();
+    try {
+      if (store.requiresOtp) {
+        final challenge = await store.requestOtp(phone);
+        if (!mounted) {
+          return;
+        }
+        final verified = await Navigator.of(context).push<bool>(
+          fadeSlideRoute(OtpScreen(phone: phone, challenge: challenge)),
+        );
+        if (verified != true) {
+          if (mounted) {
+            setState(() => _isSubmitting = false);
+          }
+          return;
+        }
+      }
+      await store.register(
+        Patient(
+          name: _nameController.text.trim(),
+          phone: phone,
+          email: _emailController.text.trim(),
+          dateOfBirth: _dateOfBirth!,
+          gender: _gender!,
+        ),
+      );
+    } on ClinicApiException catch (e) {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(e.message)));
+      }
+      return;
+    }
     if (!mounted) {
       return;
     }
-    ClinicScope.of(context).register(
-      Patient(
-        name: _nameController.text.trim(),
-        phone: _phoneController.text.trim(),
-        email: _emailController.text.trim(),
-        dateOfBirth: _dateOfBirth!,
-        gender: _gender!,
-      ),
-    );
     Navigator.of(context).pushAndRemoveUntil(
       fadeSlideRoute(const HomeScreen()),
       (route) => false,

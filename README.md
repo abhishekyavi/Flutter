@@ -125,6 +125,42 @@ flutter run -d chrome -t lib/main_drpatel.dart    # Patel Smile Studio
 Requires Flutter 3.47 or newer: the app uses the `material_ui` package,
 which replaces the deprecated `package:flutter/material.dart` import.
 
+## Connect to the backend
+
+The app reads and writes real data through the Java backend
+([`abhishekyavi/brightsmile-backend`](https://github.com/abhishekyavi/brightsmile-backend)),
+running on your machine at `http://localhost:8080`.
+
+1. Start the backend (`./gradlew bootRun` in the backend repo; see its README).
+2. Run the app (`flutter run -d chrome`, or a flavor with `-t lib/main_drsharma.dart`).
+3. **Book a Visit** → **Fill demo data** → **Create Account**, then enter OTP `123456`
+   (the backend accepts it in local development; no SMS is sent).
+
+Each flavor's `tenantId` is its clinic slug on the backend, so it only sees its own clinic:
+
+| Entrypoint | Slug | Booking codes |
+|---|---|---|
+| `lib/main.dart` | `brightsmile` | `BS-####` |
+| `lib/main_drsharma.dart` | `dr-sharma` | `SD-####` |
+| `lib/main_drpatel.dart` | `dr-patel` | `PS-####` |
+
+Build-time options (`lib/config/api_config.dart`):
+
+| Flag | Default | Use |
+|---|---|---|
+| `--dart-define=API_BASE_URL=...` | `http://localhost:8080` | Another backend address |
+| `--dart-define=USE_DEMO_DATA=true` | off | No backend: in-memory demo data, no OTP |
+
+`localhost` means "this device". Chrome on your computer reaches the backend directly. On a
+real Android phone over USB, run `adb reverse tcp:8080 tcp:8080` once so the phone's
+`localhost:8080` reaches your computer. The Android emulator cannot use `localhost` for your
+computer; run it with `--dart-define=API_BASE_URL=http://10.0.2.2:8080`. Android also blocks
+plain `http://` by default, so add `android:usesCleartextTraffic="true"` to the `<application>`
+tag in `android/app/src/main/AndroidManifest.xml` for local testing.
+
+The profile, dentist photo, testimonials and gallery still come from the flavor's branding;
+bookings, slots and patient details come from the backend.
+
 ## Check and test
 
 ```bash
