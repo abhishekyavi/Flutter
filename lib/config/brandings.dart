@@ -69,7 +69,7 @@ abstract final class DentistBrandings {
     tagline: 'Straight smiles for every age',
     address: '14 Residency Road, Ashok Nagar, Bengaluru 560025',
     clinicHours: [
-      ('Mon – Sat', '10:00 AM – 7:00 PM'),
+      ('Mon – Sat', '9:00 AM – 8:00 PM'),
       ('Sunday', 'Closed'),
     ],
     bookingIdPrefix: 'SD',
@@ -122,8 +122,7 @@ abstract final class DentistBrandings {
     tagline: 'Pain-free root canals and cosmetic care',
     address: '3rd Floor, Orion Arcade, CG Road, Ahmedabad 380009',
     clinicHours: [
-      ('Mon – Fri', '11:00 AM – 9:00 PM'),
-      ('Saturday', '10:00 AM – 4:00 PM'),
+      ('Mon – Sat', '9:00 AM – 8:30 PM'),
       ('Sunday', 'Closed'),
     ],
     bookingIdPrefix: 'PS',

@@ -28,7 +28,9 @@ class DentistBranding {
   final String tagline;
   final String address;
 
-  /// Opening hours as (days, hours) rows, e.g. ('Saturday', '9 AM – 2 PM').
+  /// Opening hours as (days, hours) rows, e.g. ('Mon – Sat', '9 AM – 8 PM').
+  /// Bookable slots come from the shared `slotGroups` (9:00 AM – 7:30 PM),
+  /// so open days should cover that range.
   final List<(String, String)> clinicHours;
 
   /// Booking IDs look like `<prefix>-1234`.
