@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/appointment.dart';
 import '../state/clinic_store.dart';
-import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/booking_card.dart';
 import '../widgets/fade_slide_route.dart';
@@ -100,6 +99,7 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(32, 48, 32, 24),
@@ -107,14 +107,14 @@ class _EmptyState extends StatelessWidget {
         children: [
           Container(
             padding: const EdgeInsets.all(28),
-            decoration: const BoxDecoration(
-              color: AppColors.mint,
+            decoration: BoxDecoration(
+              color: colorScheme.primaryContainer,
               shape: BoxShape.circle,
             ),
             child: Icon(
               upcoming ? Icons.event_available_rounded : Icons.history_rounded,
               size: 56,
-              color: AppColors.primary,
+              color: colorScheme.primary,
             ),
           ),
           const SizedBox(height: 20),

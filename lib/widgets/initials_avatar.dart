@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/doctor.dart';
-import '../theme/app_theme.dart';
 
 /// A circular avatar with initials on a soft gradient.
 class InitialsAvatar extends StatelessWidget {
@@ -68,7 +67,7 @@ class DoctorAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final avatar = InitialsAvatar(
       initials: doctor.initials,
-      color: AppColors.primary,
+      color: Theme.of(context).colorScheme.primary,
       size: size,
       borderColor: borderColor,
     );

@@ -2,56 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/appointment.dart';
 import '../models/dental_service.dart';
-import '../models/doctor.dart';
 
 // Everything in this file is fictional demo data.
 
-const clinicName = 'BrightSmile Dental Care';
-const clinicShortName = 'BrightSmile';
-const clinicTagline = 'Gentle, modern dental care';
-const clinicAddress = 'Shop 4, Palm Grove Arcade, Koregaon Park, Pune 411001';
-const clinicHours = [
-  ('Mon – Fri', '9:00 AM – 8:00 PM'),
-  ('Saturday', '9:00 AM – 2:00 PM'),
-  ('Sunday', 'Closed'),
-];
-
-const dentist = Doctor(
-  name: 'Dr. Ananya Kulkarni',
-  credentials: 'BDS, MDS (Prosthodontics)',
-  specialty: 'Dentist & Prosthodontist',
-  experienceYears: 12,
-  rating: 4.9,
-  reviewCount: 486,
-  patientsTreated: '8k+',
-  bio: 'Dr. Ananya believes a dental visit should feel calm, not scary. '
-      'She combines gentle, pain-aware techniques with modern digital '
-      'dentistry, from routine check-ups to complete smile makeovers.',
-  qualifications: [
-    'BDS, Government Dental College, Mumbai',
-    'MDS in Prosthodontics, Manipal University',
-    'Certified in Clear Aligner Therapy',
-  ],
-  languages: ['English', 'Hindi', 'Marathi'],
-);
-
-const testimonials = [
-  (
-    name: 'Sneha P.',
-    text: 'I used to dread dentists. Dr. Ananya explained every step and '
-        'my root canal was completely painless!',
-  ),
-  (
-    name: 'Arjun M.',
-    text: 'Super clean clinic, on-time appointments and my whitening results '
-        'are amazing.',
-  ),
-  (
-    name: 'Kavya R.',
-    text:
-        'My 6-year-old actually asks when the next visit is. That says it all.',
-  ),
-];
+// Clinic name, address, hours, dentist and testimonials come from the active
+// DentistBranding (lib/config/brandings.dart).
 
 const smileGallery = [
   (
@@ -417,7 +372,7 @@ bool isDemoSlotBooked(DateTime day, TimeOfDay slot) {
 /// My Bookings looks realistic. Dates are relative to "today".
 const pastVisits = [
   (
-    bookingId: 'BS-1042',
+    bookingNumber: 1042,
     serviceId: 1,
     daysAgo: 118,
     time: TimeOfDay(hour: 10, minute: 30),
@@ -425,7 +380,7 @@ const pastVisits = [
     concern: 'Routine check-up',
   ),
   (
-    bookingId: 'BS-1187',
+    bookingNumber: 1187,
     serviceId: 2,
     daysAgo: 45,
     time: TimeOfDay(hour: 17, minute: 0),

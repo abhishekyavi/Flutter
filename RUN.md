@@ -8,6 +8,18 @@ From the project directory, run:
 flutter run -d web-server --web-hostname 0.0.0.0 --web-port 34381
 ```
 
+### Run a dentist flavor
+
+Add `-t` with the flavor's entrypoint (default is BrightSmile, `lib/main.dart`):
+
+```bash
+flutter run -d web-server --web-hostname 0.0.0.0 --web-port 34381 -t lib/main_drsharma.dart   # Sharma Dental Care
+flutter run -d web-server --web-hostname 0.0.0.0 --web-port 34381 -t lib/main_drpatel.dart    # Patel Smile Studio
+flutter run -d chrome -t lib/main_drsharma.dart
+```
+
+See `docs/FLAVORS.md` for Android flavors.
+
 ## Open in the browser
 
 After Flutter reports that the app is ready, open:

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../config/branding_scope.dart';
 import '../data/demo_data.dart';
 import '../models/appointment.dart';
 import '../theme/app_theme.dart';
@@ -19,6 +20,7 @@ class BookingTicket extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final branding = BrandingScope.of(context);
     final textTheme = Theme.of(context).textTheme;
     final doctor = appointment.doctor;
     return Container(
@@ -129,10 +131,10 @@ class BookingTicket extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.md),
-                const _InfoTile(
+                _InfoTile(
                   icon: Icons.location_on_outlined,
-                  label: clinicName,
-                  value: clinicAddress,
+                  label: branding.clinicName,
+                  value: branding.address,
                 ),
                 if (showBookingId) ...[
                   const SizedBox(height: AppSpacing.md),
@@ -164,11 +166,12 @@ class BeforeVisitTips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.mint,
+        color: colorScheme.primaryContainer,
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Column(
@@ -176,10 +179,10 @@ class BeforeVisitTips extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.tips_and_updates_outlined,
                 size: 20,
-                color: AppColors.primary,
+                color: colorScheme.primary,
               ),
               const SizedBox(width: 8),
               Text('Before your visit', style: textTheme.titleSmall),
@@ -231,6 +234,7 @@ class _InfoTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -238,10 +242,10 @@ class _InfoTile extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: AppColors.mint,
+            color: colorScheme.primaryContainer,
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Icon(icon, size: 18, color: AppColors.primary),
+          child: Icon(icon, size: 18, color: colorScheme.primary),
         ),
         const SizedBox(width: 10),
         Expanded(
@@ -341,10 +345,11 @@ class StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     final color = switch (status) {
       BookingStatus.confirmed => AppColors.success,
-      BookingStatus.completed => AppColors.primary,
-      BookingStatus.cancelled => AppColors.accent,
+      BookingStatus.completed => colorScheme.primary,
+      BookingStatus.cancelled => colorScheme.secondary,
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

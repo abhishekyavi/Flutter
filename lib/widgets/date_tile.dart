@@ -22,6 +22,7 @@ class DateTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     final foreground = selected
         ? Colors.white
         : enabled
@@ -36,18 +37,21 @@ class DateTile extends StatelessWidget {
         width: 62,
         decoration: BoxDecoration(
           color: selected
-              ? AppColors.primary
+              ? colorScheme.primary
               : enabled
                   ? Colors.white
                   : AppColors.disabled,
           borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(
-            color: selected ? AppColors.primary : AppColors.border,
+            color: selected ? colorScheme.primary : AppColors.border,
           ),
           boxShadow: selected
               ? [
                   BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.3),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .primary
+                        .withValues(alpha: 0.3),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../config/branding_scope.dart';
 import '../models/appointment.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
@@ -38,7 +39,8 @@ class BookingCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           side: highlight == null
               ? BorderSide.none
-              : const BorderSide(color: AppColors.primary, width: 1.5),
+              : BorderSide(
+                  color: Theme.of(context).colorScheme.primary, width: 1.5),
         ),
         child: InkWell(
           onTap: onTap,
@@ -51,8 +53,8 @@ class BookingCard extends StatelessWidget {
                     horizontal: 14,
                     vertical: 8,
                   ),
-                  decoration:
-                      const BoxDecoration(gradient: AppColors.heroGradient),
+                  decoration: BoxDecoration(
+                      gradient: BrandingScope.of(context).heroGradient),
                   child: Row(
                     children: [
                       const Icon(
@@ -153,7 +155,7 @@ class _Detail extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 16, color: AppColors.primary),
+        Icon(icon, size: 16, color: Theme.of(context).colorScheme.primary),
         const SizedBox(width: 6),
         Expanded(
           child: Text(

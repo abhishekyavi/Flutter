@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../data/demo_data.dart';
+import '../config/branding_scope.dart';
 import '../theme/app_theme.dart';
 import '../widgets/fade_slide_route.dart';
 import '../widgets/responsive_center.dart';
@@ -20,7 +20,8 @@ class WelcomeScreen extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(gradient: AppColors.heroGradient),
+        decoration:
+            BoxDecoration(gradient: BrandingScope.of(context).heroGradient),
         child: Stack(
           children: [
             const Positioned(top: -80, right: -60, child: _Bubble(size: 240)),
@@ -85,7 +86,8 @@ class WelcomeScreen extends StatelessWidget {
                               onPressed: () => _start(context),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.white,
-                                foregroundColor: AppColors.primary,
+                                foregroundColor:
+                                    Theme.of(context).colorScheme.primary,
                               ),
                               child: const Text('Book a Visit'),
                             ),
@@ -118,6 +120,7 @@ class _Logo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final branding = BrandingScope.of(context);
     return Row(
       children: [
         Container(
@@ -128,15 +131,16 @@ class _Logo extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
           ),
           alignment: Alignment.center,
-          child: const ToothIcon(size: 28, color: AppColors.primary),
+          child:
+              ToothIcon(size: 28, color: Theme.of(context).colorScheme.primary),
         ),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                clinicName,
+              Text(
+                branding.clinicName,
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 18,
@@ -144,7 +148,7 @@ class _Logo extends StatelessWidget {
                 ),
               ),
               Text(
-                clinicTagline,
+                branding.tagline,
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.8),
                   fontSize: 12,
@@ -163,6 +167,8 @@ class _HeroIllustration extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dentist = BrandingScope.of(context).dentist;
+    final colorScheme = Theme.of(context).colorScheme;
     return SizedBox(
       width: 260,
       height: 220,
@@ -192,24 +198,24 @@ class _HeroIllustration extends StatelessWidget {
               ],
             ),
             alignment: Alignment.center,
-            child: const ToothIcon(size: 72, color: AppColors.primary),
+            child: ToothIcon(size: 72, color: colorScheme.primary),
           ),
-          const Positioned(
+          Positioned(
             top: 18,
             left: 0,
             child: _FloatingBadge(
               icon: Icons.star_rounded,
               iconColor: AppColors.star,
-              label: '4.9 rating',
+              label: '${dentist.rating} rating',
             ),
           ),
-          const Positioned(
+          Positioned(
             bottom: 18,
             right: 0,
             child: _FloatingBadge(
               icon: Icons.sentiment_very_satisfied_rounded,
-              iconColor: AppColors.primary,
-              label: '8k+ happy smiles',
+              iconColor: colorScheme.primary,
+              label: '${dentist.patientsTreated} happy smiles',
             ),
           ),
         ],

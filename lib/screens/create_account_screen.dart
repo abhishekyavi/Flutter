@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../config/branding_scope.dart';
 import '../data/demo_data.dart';
 import '../models/patient.dart';
 import '../state/clinic_store.dart';
@@ -178,7 +179,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                   Text('Create your account', style: textTheme.headlineSmall),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    'Join $clinicShortName to book dental visits in seconds.',
+                    'Join ${BrandingScope.of(context).clinicShortName} to book dental visits in seconds.',
                     style: textTheme.bodyMedium,
                   ),
                   const SizedBox(height: AppSpacing.lg),

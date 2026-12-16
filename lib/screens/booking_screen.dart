@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../config/branding_scope.dart';
 import '../data/demo_data.dart';
 import '../models/appointment.dart';
 import '../models/dental_service.dart';
@@ -100,6 +101,7 @@ class _BookingScreenState extends State<BookingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final dentist = BrandingScope.of(context).dentist;
     final store = ClinicScope.of(context);
     final textTheme = Theme.of(context).textTheme;
     final localizations = MaterialLocalizations.of(context);
@@ -158,7 +160,7 @@ class _BookingScreenState extends State<BookingScreen> {
                       const Divider(height: 24),
                       Row(
                         children: [
-                          const DoctorAvatar(doctor: dentist, size: 36),
+                          DoctorAvatar(doctor: dentist, size: 36),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
@@ -276,8 +278,9 @@ class _BookingScreenState extends State<BookingScreen> {
             Icon(
               Icons.event_rounded,
               size: 18,
-              color:
-                  _slot == null ? AppColors.textSecondary : AppColors.primary,
+              color: _slot == null
+                  ? AppColors.textSecondary
+                  : Theme.of(context).colorScheme.primary,
             ),
             const SizedBox(width: 8),
             Expanded(
@@ -353,9 +356,9 @@ class _ServicePicker extends StatelessWidget {
                         style: textTheme.bodySmall,
                       ),
                       trailing: service.id == selected.id
-                          ? const Icon(
+                          ? Icon(
                               Icons.check_circle_rounded,
-                              color: AppColors.primary,
+                              color: Theme.of(context).colorScheme.primary,
                             )
                           : null,
                       onTap: () => Navigator.of(context).pop(service),

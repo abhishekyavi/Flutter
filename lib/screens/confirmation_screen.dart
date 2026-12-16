@@ -106,13 +106,15 @@ class _ConfirmationScreenState extends State<ConfirmationScreen>
                                 vertical: 6,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.mint,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .primaryContainer,
                                 borderRadius: BorderRadius.circular(30),
                               ),
                               child: Text(
                                 'Booking ID  ${widget.appointment.bookingId}',
-                                style: const TextStyle(
-                                  color: AppColors.primary,
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.primary,
                                   fontWeight: FontWeight.w600,
                                   letterSpacing: 0.3,
                                 ),

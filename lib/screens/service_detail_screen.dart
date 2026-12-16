@@ -19,6 +19,7 @@ class ServiceDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final color = service.category.color;
     return Scaffold(
@@ -113,14 +114,14 @@ class ServiceDetailScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.md),
                   decoration: BoxDecoration(
-                    color: AppColors.mint,
+                    color: colorScheme.primaryContainer,
                     borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.receipt_long_outlined,
-                        color: AppColors.primary,
+                        color: colorScheme.primary,
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -130,7 +131,7 @@ class ServiceDetailScreen extends StatelessWidget {
                             Text(
                               service.priceRange,
                               style: textTheme.titleMedium?.copyWith(
-                                color: AppColors.primary,
+                                color: colorScheme.primary,
                               ),
                             ),
                             Text(
@@ -157,7 +158,7 @@ class ServiceDetailScreen extends StatelessWidget {
                         ExpansionTile(
                           shape: const Border(),
                           collapsedShape: const Border(),
-                          iconColor: AppColors.primary,
+                          iconColor: colorScheme.primary,
                           title:
                               Text(faq.question, style: textTheme.titleSmall),
                           childrenPadding: const EdgeInsets.fromLTRB(

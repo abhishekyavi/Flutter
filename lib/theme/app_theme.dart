@@ -1,11 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../config/dentist_branding.dart';
+
+/// Neutral colors shared by every flavor. Brand colors come from
+/// [DentistBranding] via the theme's color scheme.
 abstract final class AppColors {
-  static const primary = Color(0xFF2B7DE9);
-  static const primaryDark = Color(0xFF1A56B8);
-  static const primaryLight = Color(0xFF4FC3F7);
-  static const accent = Color(0xFFFF7A59);
-  static const mint = Color(0xFFE6F1FD);
   static const aqua = Color(0xFF2EC4B6);
   static const background = Color(0xFFF4F7FB);
   static const surface = Colors.white;
@@ -15,12 +14,6 @@ abstract final class AppColors {
   static const star = Color(0xFFFFB400);
   static const success = Color(0xFF22A06B);
   static const disabled = Color(0xFFEEF1F5);
-
-  static const heroGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [primaryLight, primary, primaryDark],
-  );
 }
 
 abstract final class AppSpacing {
@@ -50,11 +43,12 @@ abstract final class AppShadows {
 abstract final class AppTheme {
   static const double maxContentWidth = 480;
 
-  static ThemeData light() {
+  static ThemeData fromBranding(DentistBranding b) {
     final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
-      primary: AppColors.primary,
-      secondary: AppColors.accent,
+      seedColor: b.primaryColor,
+      primary: b.primaryColor,
+      secondary: b.accentColor,
+      primaryContainer: b.mintColor,
       surface: AppColors.surface,
     );
     final base = ThemeData(
@@ -120,7 +114,7 @@ abstract final class AppTheme {
         border: inputBorder,
         enabledBorder: inputBorder,
         focusedBorder: inputBorder.copyWith(
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+          borderSide: BorderSide(color: b.primaryColor, width: 1.5),
         ),
         errorBorder: inputBorder.copyWith(
           borderSide: BorderSide(color: colorScheme.error),
@@ -131,9 +125,9 @@ abstract final class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
+          backgroundColor: b.primaryColor,
           foregroundColor: Colors.white,
-          disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.35),
+          disabledBackgroundColor: b.primaryColor.withValues(alpha: 0.35),
           disabledForegroundColor: Colors.white,
           minimumSize: const Size.fromHeight(56),
           elevation: 0,
@@ -149,7 +143,7 @@ abstract final class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.primary,
+          foregroundColor: b.primaryColor,
           minimumSize: const Size.fromHeight(52),
           side: const BorderSide(color: AppColors.border),
           backgroundColor: Colors.white,
@@ -165,7 +159,7 @@ abstract final class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.primary,
+          foregroundColor: b.primaryColor,
           textStyle: const TextStyle(
             fontFamily: 'Poppins',
             fontWeight: FontWeight.w600,
@@ -174,7 +168,7 @@ abstract final class AppTheme {
       ),
       chipTheme: base.chipTheme.copyWith(
         backgroundColor: Colors.white,
-        selectedColor: AppColors.primary,
+        selectedColor: b.primaryColor,
         side: const BorderSide(color: AppColors.border),
         labelStyle: const TextStyle(
           fontFamily: 'Poppins',
@@ -195,7 +189,7 @@ abstract final class AppTheme {
         style: SegmentedButton.styleFrom(
           backgroundColor: AppColors.background,
           foregroundColor: AppColors.textPrimary,
-          selectedBackgroundColor: AppColors.primary,
+          selectedBackgroundColor: b.primaryColor,
           selectedForegroundColor: Colors.white,
           side: const BorderSide(color: AppColors.border),
           textStyle: const TextStyle(

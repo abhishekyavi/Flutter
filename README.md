@@ -58,6 +58,26 @@ data is lost when the app restarts.
    can be cancelled (the slot is freed) or rescheduled (the old booking is
    cancelled only after the new one is confirmed).
 
+## Dentist flavors
+
+One codebase builds a separately branded patient app for each dentist. Each
+flavor has its own clinic name, tagline, address, hours, dentist profile,
+testimonials, booking ID prefix and colors; services and slots are shared.
+See [docs/FLAVORS.md](docs/FLAVORS.md) for the Android Gradle setup and the
+"add a new dentist" checklist.
+
+```bash
+flutter run -d chrome -t lib/main.dart            # BrightSmile Dental Care (default)
+flutter run -d chrome -t lib/main_drsharma.dart   # Sharma Dental Care
+flutter run -d chrome -t lib/main_drpatel.dart    # Patel Smile Studio
+```
+
+| Flavor | Welcome | Home | Dentist profile | Confirmation |
+| --- | --- | --- | --- | --- |
+| BrightSmile Dental Care<br>`lib/main.dart` | ![Welcome](docs/screenshots/flavor_brightsmile_welcome.png) | ![Home](docs/screenshots/flavor_brightsmile_home.png) | ![Dentist profile](docs/screenshots/flavor_brightsmile_profile.png) | ![Confirmation](docs/screenshots/flavor_brightsmile_confirmation.png) |
+| Sharma Dental Care<br>`lib/main_drsharma.dart` | ![Welcome](docs/screenshots/flavor_dr_sharma_welcome.png) | ![Home](docs/screenshots/flavor_dr_sharma_home.png) | ![Dentist profile](docs/screenshots/flavor_dr_sharma_profile.png) | ![Confirmation](docs/screenshots/flavor_dr_sharma_confirmation.png) |
+| Patel Smile Studio<br>`lib/main_drpatel.dart` | ![Welcome](docs/screenshots/flavor_dr_patel_welcome.png) | ![Home](docs/screenshots/flavor_dr_patel_home.png) | ![Dentist profile](docs/screenshots/flavor_dr_patel_profile.png) | ![Confirmation](docs/screenshots/flavor_dr_patel_confirmation.png) |
+
 ## 1-minute demo script
 
 1. Tap **Book a Visit**.

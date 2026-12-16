@@ -67,7 +67,7 @@ class ServiceCard extends StatelessWidget {
                           Text(
                             'From ${formatFee(service.price)}',
                             style: textTheme.titleSmall?.copyWith(
-                              color: AppColors.primary,
+                              color: Theme.of(context).colorScheme.primary,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -90,16 +90,17 @@ class PopularTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
-        color: AppColors.accent.withValues(alpha: 0.12),
+        color: colorScheme.secondary.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: const Text(
+      child: Text(
         'Popular',
         style: TextStyle(
-          color: AppColors.accent,
+          color: colorScheme.secondary,
           fontSize: 10,
           fontWeight: FontWeight.w600,
         ),
