@@ -46,6 +46,7 @@ const _checkupFaqs = [
 const dentalServices = [
   DentalService(
     id: 1,
+    code: 'consultation',
     name: 'Consultation & Check-up',
     category: ServiceCategory.general,
     icon: Icons.medical_information_outlined,
@@ -67,6 +68,7 @@ const dentalServices = [
   ),
   DentalService(
     id: 2,
+    code: 'cleaning',
     name: 'Teeth Cleaning',
     category: ServiceCategory.general,
     icon: Icons.clean_hands_outlined,
@@ -97,6 +99,7 @@ const dentalServices = [
   ),
   DentalService(
     id: 3,
+    code: 'whitening',
     name: 'Teeth Whitening',
     category: ServiceCategory.cosmetic,
     icon: Icons.auto_awesome_rounded,
@@ -126,6 +129,7 @@ const dentalServices = [
   ),
   DentalService(
     id: 4,
+    code: 'fillings',
     name: 'Fillings',
     category: ServiceCategory.general,
     icon: Icons.healing_outlined,
@@ -154,6 +158,7 @@ const dentalServices = [
   ),
   DentalService(
     id: 5,
+    code: 'root-canal',
     name: 'Root Canal Treatment',
     category: ServiceCategory.general,
     icon: Icons.health_and_safety_outlined,
@@ -183,6 +188,7 @@ const dentalServices = [
   ),
   DentalService(
     id: 6,
+    code: 'braces',
     name: 'Braces & Clear Aligners',
     category: ServiceCategory.orthodontics,
     icon: Icons.straighten_rounded,
@@ -212,6 +218,7 @@ const dentalServices = [
   ),
   DentalService(
     id: 7,
+    code: 'implants',
     name: 'Dental Implants',
     category: ServiceCategory.surgery,
     icon: Icons.architecture_rounded,
@@ -241,6 +248,7 @@ const dentalServices = [
   ),
   DentalService(
     id: 8,
+    code: 'crowns',
     name: 'Crowns & Bridges',
     category: ServiceCategory.cosmetic,
     icon: Icons.workspace_premium_outlined,
@@ -269,6 +277,7 @@ const dentalServices = [
   ),
   DentalService(
     id: 9,
+    code: 'extraction',
     name: 'Tooth Extraction',
     category: ServiceCategory.surgery,
     icon: Icons.content_cut_rounded,
@@ -297,6 +306,7 @@ const dentalServices = [
   ),
   DentalService(
     id: 10,
+    code: 'kids',
     name: "Kids' Dentistry",
     category: ServiceCategory.kids,
     icon: Icons.child_care_outlined,

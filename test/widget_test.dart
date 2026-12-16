@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hello_world/config/brandings.dart';
 import 'package:hello_world/config/dentist_branding.dart';
+import 'package:hello_world/data/demo_clinic_backend.dart';
 import 'package:hello_world/data/demo_data.dart';
 import 'package:hello_world/main.dart';
 import 'package:hello_world/models/dental_service.dart';
@@ -21,7 +22,17 @@ Future<void> _pumpApp(
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(ClinicApp(branding: branding, clock: () => _now));
+  await tester.pumpWidget(
+    ClinicApp(
+      branding: branding,
+      clock: () => _now,
+      backend: DemoClinicBackend(
+        dentist: branding.dentist,
+        bookingIdPrefix: branding.bookingIdPrefix,
+        clock: () => _now,
+      ),
+    ),
+  );
 }
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {

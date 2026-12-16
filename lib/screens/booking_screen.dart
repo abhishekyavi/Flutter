@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../config/branding_scope.dart';
+import '../data/clinic_backend.dart';
 import '../data/demo_data.dart';
 import '../models/appointment.dart';
 import '../models/dental_service.dart';
@@ -25,7 +26,7 @@ class BookingScreen extends StatefulWidget {
 
   final DentalService service;
 
-  /// When set, confirming books the new slot and then cancels this booking.
+  /// When set, confirming moves this booking to the new slot.
   final Appointment? reschedule;
 
   @override
@@ -38,19 +39,48 @@ class _BookingScreenState extends State<BookingScreen> {
   late VisitType _visitType =
       widget.reschedule?.visitType ?? VisitType.firstVisit;
   DateTime? _day;
-  TimeOfDay? _slot;
+  SlotOption? _slot;
+  bool _dayPicked = false;
+  bool _isSubmitting = false;
+  String? _loadError;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_day == null) {
       final store = ClinicScope.of(context);
-      final days = store.bookingDays;
+      _day = store.bookingDays.firstWhere(store.isOpen);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _loadSlots(store);
+        }
+      });
+    }
+  }
+
+  /// Loads the service's slots, then jumps to the first day with a free slot
+  /// unless the patient already picked a day.
+  Future<void> _loadSlots(ClinicStore store) async {
+    final service = _service;
+    setState(() => _loadError = null);
+    try {
+      await store.loadSlots(service);
+    } on ClinicApiException catch (e) {
+      if (mounted) {
+        setState(() => _loadError = e.message);
+      }
+      return;
+    }
+    if (!mounted || _dayPicked || service != _service) {
+      return;
+    }
+    final days = store.bookingDays;
+    setState(() {
       _day = days.firstWhere(
-        store.hasFreeSlot,
+        (day) => store.hasFreeSlot(service, day),
         orElse: () => days.firstWhere(store.isOpen),
       );
-    }
+    });
   }
 
   @override
@@ -62,6 +92,7 @@ class _BookingScreenState extends State<BookingScreen> {
   void _selectDay(DateTime day) {
     setState(() {
       _day = day;
+      _dayPicked = true;
       _slot = null;
     });
   }
@@ -74,24 +105,53 @@ class _BookingScreenState extends State<BookingScreen> {
       backgroundColor: Colors.white,
       builder: (context) => _ServicePicker(selected: _service),
     );
-    if (picked != null) {
-      setState(() => _service = picked);
+    if (picked != null && mounted) {
+      setState(() {
+        _service = picked;
+        _slot = null;
+      });
+      _loadSlots(ClinicScope.of(context));
     }
   }
 
-  void _confirm() {
-    final concern = _concernController.text.trim();
+  Future<void> _confirm() async {
+    final text = _concernController.text.trim();
+    final concern = text.isEmpty ? null : text;
     final store = ClinicScope.of(context);
-    final appointment = store.book(
-      service: _service,
-      visitType: _visitType,
-      day: _day!,
-      slot: _slot!,
-      concern: concern.isEmpty ? null : concern,
-    );
     final old = widget.reschedule;
-    if (old != null) {
-      store.cancel(old.bookingId);
+    setState(() => _isSubmitting = true);
+    final Appointment appointment;
+    try {
+      appointment = old == null
+          ? await store.book(
+              service: _service,
+              visitType: _visitType,
+              slot: _slot!,
+              concern: concern,
+            )
+          : await store.reschedule(
+              old,
+              service: _service,
+              visitType: _visitType,
+              slot: _slot!,
+              concern: concern,
+            );
+    } on ClinicApiException catch (e) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _isSubmitting = false;
+        _slot = null;
+      });
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(e.message)));
+      _loadSlots(store);
+      return;
+    }
+    if (!mounted) {
+      return;
     }
     // Replace this page so going back can't submit the same booking twice.
     Navigator.of(context).pushReplacement(
@@ -204,14 +264,25 @@ class _BookingScreenState extends State<BookingScreen> {
                         date: date,
                         selected: isSameDay(date, day),
                         closed: !store.isOpen(date),
-                        enabled: store.hasFreeSlot(date),
+                        enabled: store.hasFreeSlot(_service, date),
                         onTap: () => _selectDay(date),
                       );
                     },
                   ),
                 ),
                 const SectionHeader(title: 'Select time'),
-                for (final group in slotGroups) ...[
+                if (store.slotsFor(_service, day) == null)
+                  _SlotsPlaceholder(
+                    error: _loadError,
+                    onRetry: () => _loadSlots(store),
+                  )
+                else if (store.slotsFor(_service, day)!.isEmpty)
+                  Text(
+                    'No slots on this day. Please pick another date.',
+                    style: textTheme.bodyMedium,
+                  ),
+                for (final group in store.slotsFor(_service, day) ??
+                    const <SlotGroupView>[]) ...[
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8, top: 4),
                     child: Row(
@@ -239,10 +310,9 @@ class _BookingScreenState extends State<BookingScreen> {
                             SizedBox(
                               width: width,
                               child: SlotChip(
-                                label: localizations.formatTimeOfDay(slot),
-                                selected: _slot == slot,
-                                booked: !store.isOpen(day) ||
-                                    store.isSlotTaken(day, slot),
+                                label: localizations.formatTimeOfDay(slot.time),
+                                selected: _slot?.dateTime == slot.dateTime,
+                                booked: slot.booked,
                                 onTap: () => setState(() => _slot = slot),
                               ),
                             ),
@@ -272,7 +342,7 @@ class _BookingScreenState extends State<BookingScreen> {
       bottomNavigationBar: BottomActionBar(
         label: 'Confirm Booking',
         icon: Icons.check_circle_outline_rounded,
-        onPressed: _slot == null ? null : _confirm,
+        onPressed: _slot == null || _isSubmitting ? null : _confirm,
         summary: Row(
           children: [
             Icon(
@@ -300,7 +370,7 @@ class _BookingScreenState extends State<BookingScreen> {
                         ),
                         Text(
                           '${formatDate(day)} • '
-                          '${localizations.formatTimeOfDay(_slot!)}',
+                          '${localizations.formatTimeOfDay(_slot!.time)}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: textTheme.titleSmall?.copyWith(
@@ -313,6 +383,35 @@ class _BookingScreenState extends State<BookingScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _SlotsPlaceholder extends StatelessWidget {
+  const _SlotsPlaceholder({required this.error, required this.onRetry});
+
+  final String? error;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final message = error;
+    if (message == null) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 24),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(message, style: Theme.of(context).textTheme.bodyMedium),
+        TextButton.icon(
+          onPressed: onRetry,
+          icon: const Icon(Icons.refresh_rounded, size: 18),
+          label: const Text('Try again'),
+        ),
+      ],
     );
   }
 }
