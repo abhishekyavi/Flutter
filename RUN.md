@@ -1,6 +1,6 @@
 # Run the BrightSmile Dental Care demo app (`dentist-demo` branch)
 
-## Start the app
+## Start the  app
 
 From the project directory, run:
 
