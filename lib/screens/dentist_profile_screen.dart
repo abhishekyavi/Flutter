@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../config/branding_scope.dart';
 import '../data/demo_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/bottom_action_bar.dart';
@@ -16,6 +17,9 @@ class DentistProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final branding = BrandingScope.of(context);
+    final dentist = branding.dentist;
     final textTheme = Theme.of(context).textTheme;
     return Scaffold(
       body: SingleChildScrollView(
@@ -26,7 +30,7 @@ class DentistProfileScreen extends StatelessWidget {
               title: 'Your dentist',
               child: Column(
                 children: [
-                  const DoctorAvatar(
+                  DoctorAvatar(
                     doctor: dentist,
                     size: 96,
                     hero: true,
@@ -122,13 +126,15 @@ class DentistProfileScreen extends StatelessWidget {
                               vertical: 6,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.mint,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .primaryContainer,
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Text(
                               language,
-                              style: const TextStyle(
-                                color: AppColors.primary,
+                              style: TextStyle(
+                                color: colorScheme.primary,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 12,
                               ),
@@ -140,7 +146,7 @@ class DentistProfileScreen extends StatelessWidget {
                     _Card(
                       child: Column(
                         children: [
-                          for (final (days, hours) in clinicHours)
+                          for (final (days, hours) in branding.clinicHours)
                             Padding(
                               padding: const EdgeInsets.symmetric(vertical: 6),
                               child: Row(
@@ -155,7 +161,9 @@ class DentistProfileScreen extends StatelessWidget {
                                     hours,
                                     style: textTheme.bodyMedium?.copyWith(
                                       color: hours == 'Closed'
-                                          ? AppColors.accent
+                                          ? Theme.of(context)
+                                              .colorScheme
+                                              .secondary
                                           : AppColors.textPrimary,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -167,15 +175,15 @@ class DentistProfileScreen extends StatelessWidget {
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.location_on_outlined,
                                 size: 18,
-                                color: AppColors.primary,
+                                color: colorScheme.primary,
                               ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  clinicAddress,
+                                  branding.address,
                                   style: textTheme.bodySmall,
                                 ),
                               ),
@@ -203,16 +211,16 @@ class DentistProfileScreen extends StatelessWidget {
                       ),
                     ),
                     const SectionHeader(title: 'What patients say'),
-                    for (final testimonial in testimonials)
+                    for (final testimonial in branding.testimonials)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: _Card(
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.format_quote_rounded,
-                                color: AppColors.primary,
+                                color: colorScheme.primary,
                               ),
                               const SizedBox(width: 10),
                               Expanded(
@@ -345,7 +353,7 @@ class _GalleryPanel extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           gradient: bright
-              ? AppColors.heroGradient
+              ? BrandingScope.of(context).heroGradient
               : const LinearGradient(
                   colors: [Color(0xFFD9D4C7), Color(0xFFBDB6A6)],
                 ),

@@ -35,7 +35,8 @@ class BookingDetailScreen extends StatelessWidget {
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(foregroundColor: AppColors.accent),
+            style: TextButton.styleFrom(
+                foregroundColor: Theme.of(context).colorScheme.secondary),
             child: const Text('Yes, cancel'),
           ),
         ],
@@ -108,9 +109,13 @@ class BookingDetailScreen extends StatelessWidget {
                         child: OutlinedButton.icon(
                           onPressed: () => _cancel(context, store),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.accent,
+                            foregroundColor:
+                                Theme.of(context).colorScheme.secondary,
                             side: BorderSide(
-                              color: AppColors.accent.withValues(alpha: 0.5),
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .secondary
+                                  .withValues(alpha: 0.5),
                             ),
                           ),
                           icon: const Icon(Icons.event_busy_outlined, size: 18),
@@ -155,18 +160,19 @@ class _PastNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     final cancelled = status == BookingStatus.cancelled;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.mint,
+        color: colorScheme.primaryContainer,
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(
         children: [
           Icon(
             cancelled ? Icons.event_busy_outlined : Icons.task_alt_rounded,
-            color: AppColors.primary,
+            color: colorScheme.primary,
           ),
           const SizedBox(width: 12),
           Expanded(

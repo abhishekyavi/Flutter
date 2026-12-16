@@ -20,7 +20,7 @@ class SectionHeader extends StatelessWidget {
             Text(
               trailing!,
               style: textTheme.bodySmall?.copyWith(
-                color: AppColors.primary,
+                color: Theme.of(context).colorScheme.primary,
                 fontWeight: FontWeight.w600,
               ),
             ),

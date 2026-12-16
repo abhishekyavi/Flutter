@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../config/branding_scope.dart';
 import '../theme/app_theme.dart';
 import 'responsive_center.dart';
 
@@ -14,8 +15,8 @@ class GradientHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.paddingOf(context).top;
     return Container(
-      decoration: const BoxDecoration(
-        gradient: AppColors.heroGradient,
+      decoration: BoxDecoration(
+        gradient: BrandingScope.of(context).heroGradient,
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
       ),
       padding: EdgeInsets.fromLTRB(8, topPadding + 4, 8, 24),

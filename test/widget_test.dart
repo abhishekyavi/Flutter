@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hello_world/config/brandings.dart';
+import 'package:hello_world/config/dentist_branding.dart';
 import 'package:hello_world/data/demo_data.dart';
 import 'package:hello_world/main.dart';
 import 'package:hello_world/models/dental_service.dart';
@@ -11,11 +13,15 @@ final _now = DateTime(2026, 12, 12, 10);
 final _monday = DateTime(2026, 12, 14);
 const _phone = Size(390, 844);
 
-Future<void> _pumpApp(WidgetTester tester, {Size size = _phone}) async {
+Future<void> _pumpApp(
+  WidgetTester tester, {
+  Size size = _phone,
+  DentistBranding branding = DentistBrandings.brightSmile,
+}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(ClinicApp(clock: () => _now));
+  await tester.pumpWidget(ClinicApp(branding: branding, clock: () => _now));
 }
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
@@ -153,7 +159,8 @@ void main() {
       expect(find.text('Good morning,'), findsOneWidget);
       expect(find.text('Rohan'), findsOneWidget);
       expect(find.text('Meet your dentist'), findsOneWidget);
-      expect(find.text(dentist.name), findsOneWidget);
+      expect(
+          find.text(DentistBrandings.brightSmile.dentist.name), findsOneWidget);
     });
   });
 
@@ -195,9 +202,12 @@ void main() {
       );
 
       await _tap(tester, find.text('View profile'));
-      expect(find.text(dentist.credentials), findsOneWidget);
+      expect(find.text(DentistBrandings.brightSmile.dentist.credentials),
+          findsOneWidget);
       expect(find.text('Qualifications'), findsOneWidget);
-      expect(find.text(dentist.qualifications.first), findsOneWidget);
+      expect(
+          find.text(DentistBrandings.brightSmile.dentist.qualifications.first),
+          findsOneWidget);
       expect(find.text('Smile gallery'), findsOneWidget);
       expect(find.text('What patients say'), findsOneWidget);
 
@@ -294,15 +304,17 @@ void main() {
       expect(find.text('Appointment Confirmed!'), findsOneWidget);
       expect(find.textContaining(RegExp(r'BS-\d{4}')), findsOneWidget);
       expect(find.text(cleaning.name), findsOneWidget);
-      expect(find.text(dentist.name), findsOneWidget);
-      expect(find.text(dentist.credentials), findsOneWidget);
+      expect(
+          find.text(DentistBrandings.brightSmile.dentist.name), findsOneWidget);
+      expect(find.text(DentistBrandings.brightSmile.dentist.credentials),
+          findsOneWidget);
       expect(find.text('Mon, 14 Dec 2026'), findsOneWidget);
       expect(find.text(_slotLabel(freeSlot)), findsOneWidget);
       expect(find.text('45 min'), findsOneWidget);
       expect(find.text('₹1,200'), findsOneWidget);
       expect(find.text(demoPatientName), findsOneWidget);
       expect(find.text('Follow-up'), findsOneWidget);
-      expect(find.text(clinicAddress), findsOneWidget);
+      expect(find.text(DentistBrandings.brightSmile.address), findsOneWidget);
       expect(find.text('Sensitivity on cold'), findsOneWidget);
       expect(find.text('Before your visit'), findsOneWidget);
       expect(find.text(beforeVisitTips.first), findsOneWidget);
@@ -395,7 +407,8 @@ void main() {
 
       await _tap(tester, find.text(cleaning.name));
       expect(find.text('Booking details'), findsOneWidget);
-      expect(find.text(dentist.name), findsOneWidget);
+      expect(
+          find.text(DentistBrandings.brightSmile.dentist.name), findsOneWidget);
       expect(find.text('Mon, 14 Dec 2026'), findsOneWidget);
       expect(find.text(_slotLabel(freeSlot)), findsOneWidget);
       expect(find.text('₹1,200'), findsOneWidget);
@@ -442,6 +455,60 @@ void main() {
       expect(find.text('Tue, 15 Dec 2026'), findsOneWidget);
       expect(find.text('Past (3)'), findsOneWidget);
     });
+  });
+
+  group('Branding', () {
+    for (final branding in DentistBrandings.all) {
+      testWidgets('${branding.tenantId} flows through the whole app',
+          (tester) async {
+        await _pumpApp(tester, branding: branding);
+
+        final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+        expect(app.title, branding.clinicName);
+        final scheme = app.theme!.colorScheme;
+        expect(scheme.primary, branding.primaryColor);
+        expect(scheme.secondary, branding.accentColor);
+        expect(scheme.primaryContainer, branding.mintColor);
+
+        expect(find.text(branding.clinicName), findsOneWidget);
+        expect(find.text(branding.tagline), findsOneWidget);
+
+        await _createDemoAccount(tester);
+        expect(find.text(branding.dentist.name), findsOneWidget);
+
+        await _tap(tester, find.text('View profile'));
+        expect(find.text(branding.dentist.name), findsOneWidget);
+        expect(find.text(branding.dentist.credentials), findsOneWidget);
+        expect(find.text(branding.testimonials.first.text), findsOneWidget);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+
+        await _book(tester, cleaning, freeSlot);
+        expect(find.text('Appointment Confirmed!'), findsOneWidget);
+        expect(find.text(branding.address), findsOneWidget);
+        expect(
+          find.textContaining(RegExp('${branding.bookingIdPrefix}-\\d{4}')),
+          findsOneWidget,
+        );
+
+        await _tap(tester, find.text('View My Bookings'));
+        await _tap(tester, find.text('Past (2)'));
+        expect(find.text('${branding.bookingIdPrefix}-1042'), findsOneWidget);
+      });
+    }
+
+    for (final branding in DentistBrandings.all) {
+      for (final other in DentistBrandings.all) {
+        if (identical(branding, other)) continue;
+        test('${branding.tenantId} differs from ${other.tenantId}', () {
+          expect(branding.tenantId, isNot(other.tenantId));
+          expect(branding.clinicName, isNot(other.clinicName));
+          expect(branding.dentist.name, isNot(other.dentist.name));
+          expect(branding.bookingIdPrefix, isNot(other.bookingIdPrefix));
+          expect(branding.primaryColor, isNot(other.primaryColor));
+        });
+      }
+    }
   });
 
   group('Layout', () {

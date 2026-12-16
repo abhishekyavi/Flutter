@@ -5,16 +5,27 @@ import 'package:material_ui/material_ui.dart';
 import '../data/demo_data.dart';
 import '../models/appointment.dart';
 import '../models/dental_service.dart';
+import '../models/doctor.dart';
 import '../models/patient.dart';
 import '../utils/formatters.dart';
 
 /// In-memory app state: the registered patient and their bookings.
 class ClinicStore extends ChangeNotifier {
-  ClinicStore({DateTime Function()? clock, Random? random})
-      : clock = clock ?? DateTime.now,
+  ClinicStore({
+    required this.dentist,
+    required this.bookingIdPrefix,
+    DateTime Function()? clock,
+    Random? random,
+  })  : clock = clock ?? DateTime.now,
         _random = random ?? Random();
 
   static const int bookingWindowDays = 14;
+
+  /// The practice's single dentist, from the active branding.
+  final Doctor dentist;
+
+  /// Booking IDs look like `<prefix>-1234`.
+  final String bookingIdPrefix;
 
   // Injectable so tests can fix "today".
   final DateTime Function() clock;
@@ -82,7 +93,7 @@ class ClinicStore extends ChangeNotifier {
       ..addAll([
         for (final visit in pastVisits)
           Appointment(
-            bookingId: visit.bookingId,
+            bookingId: '$bookingIdPrefix-${visit.bookingNumber}',
             patient: patient,
             doctor: dentist,
             service: dentalServices.firstWhere((s) => s.id == visit.serviceId),
@@ -162,7 +173,7 @@ class ClinicStore extends ChangeNotifier {
 
   String _newBookingId() {
     while (true) {
-      final id = 'BS-${1000 + _random.nextInt(9000)}';
+      final id = '$bookingIdPrefix-${1000 + _random.nextInt(9000)}';
       if (_appointments.every((a) => a.bookingId != id)) {
         return id;
       }

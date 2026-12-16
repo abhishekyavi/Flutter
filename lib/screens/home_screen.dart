@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../config/branding_scope.dart';
 import '../data/demo_data.dart';
 import '../models/appointment.dart';
 import '../models/dental_service.dart';
@@ -69,6 +70,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     final store = ClinicScope.of(context);
     final patient = store.patient!;
     final textTheme = Theme.of(context).textTheme;
@@ -116,7 +118,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         icon: Badge.count(
                           count: upcomingCount,
                           isLabelVisible: upcomingCount > 0,
-                          backgroundColor: AppColors.accent,
+                          backgroundColor: colorScheme.secondary,
                           child: const Icon(Icons.event_note_rounded),
                         ),
                       ),
@@ -131,9 +133,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: IconButton(
                         tooltip: 'Notifications',
                         onPressed: () {},
-                        icon: const Badge(
+                        icon: Badge(
                           smallSize: 8,
-                          backgroundColor: AppColors.accent,
+                          backgroundColor: colorScheme.secondary,
                           child: Icon(Icons.notifications_none_rounded),
                         ),
                       ),
@@ -141,7 +143,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(width: 12),
                     InitialsAvatar(
                       initials: patient.initials,
-                      color: AppColors.accent,
+                      color: colorScheme.secondary,
                       size: 46,
                     ),
                   ],
@@ -247,6 +249,7 @@ class _DentistCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dentist = BrandingScope.of(context).dentist;
     final next = nextAvailable;
     final nextLabel = next == null
         ? 'Fully booked'
@@ -255,10 +258,11 @@ class _DentistCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        gradient: AppColors.heroGradient,
+        gradient: BrandingScope.of(context).heroGradient,
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.35),
+            color:
+                Theme.of(context).colorScheme.primary.withValues(alpha: 0.35),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -281,7 +285,7 @@ class _DentistCard extends StatelessWidget {
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    const DoctorAvatar(
+                    DoctorAvatar(
                       doctor: dentist,
                       size: 60,
                       hero: true,
@@ -400,17 +404,22 @@ class _EmergencyBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
       decoration: BoxDecoration(
-        color: AppColors.accent.withValues(alpha: 0.1),
+        color: colorScheme.secondary.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.accent.withValues(alpha: 0.25)),
+        border: Border.all(
+            color: Theme.of(context)
+                .colorScheme
+                .secondary
+                .withValues(alpha: 0.25)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.emergency_outlined, color: AppColors.accent),
+          Icon(Icons.emergency_outlined, color: colorScheme.secondary),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -426,7 +435,7 @@ class _EmergencyBanner extends StatelessWidget {
           ),
           TextButton.icon(
             onPressed: onCall,
-            style: TextButton.styleFrom(foregroundColor: AppColors.accent),
+            style: TextButton.styleFrom(foregroundColor: colorScheme.secondary),
             icon: const Icon(Icons.phone_in_talk_rounded, size: 18),
             label: const Text('Call'),
           ),
@@ -475,6 +484,7 @@ class _UpcomingAppointmentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -519,9 +529,9 @@ class _UpcomingAppointmentCard extends StatelessWidget {
           const SizedBox(height: 8),
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.calendar_today_rounded,
-                color: AppColors.primary,
+                color: colorScheme.primary,
                 size: 16,
               ),
               const SizedBox(width: 6),
@@ -535,9 +545,9 @@ class _UpcomingAppointmentCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.access_time_rounded,
-                color: AppColors.primary,
+                color: colorScheme.primary,
                 size: 16,
               ),
               const SizedBox(width: 6),
@@ -560,6 +570,7 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
@@ -567,14 +578,14 @@ class _EmptyState extends StatelessWidget {
         children: [
           Container(
             padding: const EdgeInsets.all(20),
-            decoration: const BoxDecoration(
-              color: AppColors.mint,
+            decoration: BoxDecoration(
+              color: colorScheme.primaryContainer,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.search_off_rounded,
               size: 40,
-              color: AppColors.primary,
+              color: colorScheme.primary,
             ),
           ),
           const SizedBox(height: 12),
