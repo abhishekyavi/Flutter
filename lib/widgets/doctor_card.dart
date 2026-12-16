@@ -94,7 +94,7 @@ class DoctorCard extends StatelessWidget {
                           Text(
                             formatFee(doctor.fee),
                             style: textTheme.titleMedium?.copyWith(
-                              color: AppColors.primary,
+                              color: Theme.of(context).colorScheme.primary,
                             ),
                           ),
                         ],

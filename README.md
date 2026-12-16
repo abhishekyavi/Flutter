@@ -32,13 +32,21 @@ all data is lost when the app restarts.
 
 ## Project structure
 
-- `lib/main.dart` — app entry point; owns the in-memory `ClinicStore`
+- `lib/main.dart` — default (CareWell) entry point; owns the in-memory
+  `ClinicStore`
+- `lib/main_drsharma.dart`, `lib/main_drpatel.dart` — per-doctor flavor
+  entry points
+- `lib/config/` — `DoctorBranding`, the `DoctorBrandings` list and
+  `BrandingScope`
 - `lib/screens/` — `WelcomeScreen`, `CreateAccountScreen`, `HomeScreen`,
   `DoctorDetailScreen`, `ConfirmationScreen`
 - `lib/models/` — `Patient`, `Doctor` (with `Specialty`) and `Appointment`
 - `lib/data/demo_data.dart` — all fictional doctors, slots and demo values
 - `lib/state/clinic_store.dart` — registered patient, bookings and slot rules
-- `lib/theme/app_theme.dart` — colors, spacing and the Material 3 theme
+- `lib/theme/app_theme.dart` — `AppTheme.fromBranding`, neutral colors and
+  spacing
+- `docs/FLAVORS.md` — per-doctor flavors, Android Gradle setup and the
+  add-a-doctor checklist
 - `lib/widgets/` — doctor card, slot chip, primary button, section header
 - `assets/fonts/` — Poppins (SIL Open Font License, see `OFL.txt`)
 - `test/widget_test.dart` — widget tests for the full flow and layouts
@@ -63,6 +71,19 @@ flutter run -d chrome
 For the best demo, open Chrome DevTools' device toolbar and choose a phone
 size such as 390×844. On wider screens the content stays centered at phone
 width.
+
+## Run a doctor flavor
+
+Each doctor gets their own branded app from this codebase:
+
+```bash
+flutter run -d chrome                               # CareWell (default)
+flutter run -d chrome -t lib/main_drsharma.dart     # Sharma Dental Care
+flutter run -d chrome -t lib/main_drpatel.dart      # Patel Smile Studio
+```
+
+See [docs/FLAVORS.md](docs/FLAVORS.md) for Android product flavors
+(`--flavor drsharma`), per-flavor app IDs and icons, and how to add a doctor.
 
 ## Run on Android
 

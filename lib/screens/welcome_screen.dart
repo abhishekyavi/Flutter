@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../data/demo_data.dart';
+import '../config/branding_scope.dart';
 import '../theme/app_theme.dart';
 import '../widgets/fade_slide_route.dart';
 import '../widgets/responsive_center.dart';
@@ -17,16 +17,17 @@ class WelcomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final branding = BrandingScope.of(context);
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color(0xFF14A3A8),
-              AppColors.primary,
-              AppColors.primaryDark
+              branding.primaryLightColor,
+              branding.primaryColor,
+              branding.primaryDarkColor,
             ],
           ),
         ),
@@ -94,7 +95,7 @@ class WelcomeScreen extends StatelessWidget {
                               onPressed: () => _start(context),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.white,
-                                foregroundColor: AppColors.primary,
+                                foregroundColor: branding.primaryColor,
                               ),
                               child: const Text('Get Started'),
                             ),
@@ -127,6 +128,7 @@ class _Logo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final branding = BrandingScope.of(context);
     return Row(
       children: [
         Container(
@@ -136,9 +138,9 @@ class _Logo extends StatelessWidget {
             color: Colors.white,
             borderRadius: BorderRadius.circular(14),
           ),
-          child: const Icon(
+          child: Icon(
             Icons.health_and_safety_rounded,
-            color: AppColors.primary,
+            color: branding.primaryColor,
             size: 28,
           ),
         ),
@@ -147,16 +149,16 @@ class _Logo extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                clinicName,
-                style: TextStyle(
+              Text(
+                branding.clinicName,
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
                 ),
               ),
               Text(
-                clinicTagline,
+                branding.tagline,
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.8),
                   fontSize: 12,
@@ -175,6 +177,7 @@ class _HeroIllustration extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
     return SizedBox(
       width: 260,
       height: 220,
@@ -203,10 +206,10 @@ class _HeroIllustration extends StatelessWidget {
                 ),
               ],
             ),
-            child: const Icon(
+            child: Icon(
               Icons.medical_services_rounded,
               size: 64,
-              color: AppColors.primary,
+              color: primary,
             ),
           ),
           const Positioned(
@@ -218,12 +221,12 @@ class _HeroIllustration extends StatelessWidget {
               label: '4.9 rating',
             ),
           ),
-          const Positioned(
+          Positioned(
             bottom: 18,
             right: 0,
             child: _FloatingBadge(
               icon: Icons.groups_rounded,
-              iconColor: AppColors.primary,
+              iconColor: primary,
               label: '25+ specialists',
             ),
           ),

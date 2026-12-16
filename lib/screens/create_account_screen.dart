@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../config/branding_scope.dart';
 import '../data/demo_data.dart';
 import '../models/patient.dart';
 import '../state/clinic_store.dart';
@@ -143,6 +144,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final clinicName = BrandingScope.of(context).clinicName;
     final errorColor = Theme.of(context).colorScheme.error;
     return Scaffold(
       appBar: AppBar(

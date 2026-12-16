@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../config/branding_scope.dart';
 import '../data/demo_data.dart';
 import '../models/appointment.dart';
 import '../models/doctor.dart';
@@ -106,17 +107,18 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: IconButton(
                         tooltip: 'Notifications',
                         onPressed: () {},
-                        icon: const Badge(
+                        icon: Badge(
                           smallSize: 8,
-                          backgroundColor: AppColors.accent,
-                          child: Icon(Icons.notifications_none_rounded),
+                          backgroundColor:
+                              Theme.of(context).colorScheme.secondary,
+                          child: const Icon(Icons.notifications_none_rounded),
                         ),
                       ),
                     ),
                     const SizedBox(width: 12),
                     InitialsAvatar(
                       initials: patient.initials,
-                      color: AppColors.accent,
+                      color: Theme.of(context).colorScheme.secondary,
                       size: 46,
                     ),
                   ],
@@ -236,16 +238,17 @@ class _UpcomingAppointmentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final doctor = appointment.doctor;
+    final branding = BrandingScope.of(context);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        gradient: const LinearGradient(
-          colors: [AppColors.primary, AppColors.primaryDark],
+        gradient: LinearGradient(
+          colors: [branding.primaryColor, branding.primaryDarkColor],
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.35),
+            color: branding.primaryColor.withValues(alpha: 0.35),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -341,20 +344,21 @@ class _EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
       child: Column(
         children: [
           Container(
             padding: const EdgeInsets.all(20),
-            decoration: const BoxDecoration(
-              color: AppColors.mint,
+            decoration: BoxDecoration(
+              color: colorScheme.primaryContainer,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.person_search_rounded,
               size: 40,
-              color: AppColors.primary,
+              color: colorScheme.primary,
             ),
           ),
           const SizedBox(height: 12),
