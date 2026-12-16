@@ -24,6 +24,7 @@ enum BookingStatus {
 class Appointment {
   const Appointment({
     required this.bookingId,
+    this.remoteId,
     required this.patient,
     required this.doctor,
     required this.service,
@@ -34,6 +35,9 @@ class Appointment {
   });
 
   final String bookingId;
+
+  /// The backend's appointment id; null for in-memory demo bookings.
+  final String? remoteId;
   final Patient patient;
   final Doctor doctor;
   final DentalService service;
@@ -44,6 +48,7 @@ class Appointment {
 
   Appointment copyWith({BookingStatus? status}) => Appointment(
         bookingId: bookingId,
+        remoteId: remoteId,
         patient: patient,
         doctor: doctor,
         service: service,

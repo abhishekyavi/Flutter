@@ -1,43 +1,39 @@
-import 'dart:math';
-
 import 'package:material_ui/material_ui.dart';
 
+import '../data/clinic_backend.dart';
 import '../data/demo_data.dart';
 import '../models/appointment.dart';
 import '../models/dental_service.dart';
-import '../models/doctor.dart';
 import '../models/patient.dart';
 import '../utils/formatters.dart';
 
-/// In-memory app state: the registered patient and their bookings.
+/// App state: the signed-in patient, their bookings and the slots on screen.
+///
+/// Data comes from a [ClinicBackend]: the local Java backend by default, or
+/// the in-memory demo clinic in tests.
 class ClinicStore extends ChangeNotifier {
-  ClinicStore({
-    required this.dentist,
-    required this.bookingIdPrefix,
-    DateTime Function()? clock,
-    Random? random,
-  })  : clock = clock ?? DateTime.now,
-        _random = random ?? Random();
+  ClinicStore({required this.backend, DateTime Function()? clock})
+      : clock = clock ?? DateTime.now;
 
   static const int bookingWindowDays = 14;
 
-  /// The practice's single dentist, from the active branding.
-  final Doctor dentist;
-
-  /// Booking IDs look like `<prefix>-1234`.
-  final String bookingIdPrefix;
+  final ClinicBackend backend;
 
   // Injectable so tests can fix "today".
   final DateTime Function() clock;
-  final Random _random;
-  final List<Appointment> _appointments = [];
+  List<Appointment> _appointments = [];
   Patient? _patient;
+  DateTime? _nextAvailable;
+  final Map<(String, DateTime), List<SlotGroupView>> _slots = {};
+  final Set<String> _loadingSlots = {};
 
   Patient? get patient => _patient;
 
   List<Appointment> get appointments => List.unmodifiable(_appointments);
 
   DateTime get today => dateOnly(clock());
+
+  bool get requiresOtp => backend.requiresOtp;
 
   /// Confirmed bookings still ahead, soonest first.
   List<Appointment> get upcomingAppointments {
@@ -85,99 +81,160 @@ class ClinicStore extends ChangeNotifier {
   /// The clinic is closed on Sundays.
   bool isOpen(DateTime day) => day.weekday != DateTime.sunday;
 
-  /// Registers [patient] and adds the fictional past visits from demo data.
-  void register(Patient patient) {
+  Future<OtpChallenge> requestOtp(String phone) => backend.requestOtp(phone);
+
+  Future<void> verifyOtp(String phone, String otp) =>
+      backend.verifyOtp(phone, otp);
+
+  /// Creates the patient's profile at this clinic and loads their bookings.
+  Future<void> register(Patient patient) async {
+    await backend.register(patient);
     _patient = patient;
-    _appointments
-      ..clear()
-      ..addAll([
-        for (final visit in pastVisits)
-          Appointment(
-            bookingId: '$bookingIdPrefix-${visit.bookingNumber}',
-            patient: patient,
-            doctor: dentist,
-            service: dentalServices.firstWhere((s) => s.id == visit.serviceId),
-            visitType: visit.visitType,
-            dateTime: atTime(addDays(today, -visit.daysAgo), visit.time),
-            concern: visit.concern,
-            status: BookingStatus.completed,
-          ),
-      ]);
+    await _refresh();
+  }
+
+  /// Slots for [service] on [day], or null until [loadSlots] has fetched them.
+  List<SlotGroupView>? slotsFor(DentalService service, DateTime day) =>
+      _slots[(service.code, dateOnly(day))];
+
+  bool isLoadingSlots(DentalService service) =>
+      _loadingSlots.contains(service.code);
+
+  /// Fetches [service]'s slots for every day in the booking window.
+  Future<void> loadSlots(DentalService service) async {
+    if (!_loadingSlots.add(service.code)) {
+      return;
+    }
     notifyListeners();
+    try {
+      final days = bookingDays;
+      final results = await Future.wait([
+        for (final day in days) backend.slots(service, day),
+      ]);
+      for (var i = 0; i < days.length; i++) {
+        _slots[(service.code, days[i])] = results[i];
+      }
+    } finally {
+      _loadingSlots.remove(service.code);
+      notifyListeners();
+    }
   }
 
-  /// The practice has one dentist, so any booking blocks the slot.
-  bool isSlotTaken(DateTime day, TimeOfDay slot) {
-    final dateTime = atTime(day, slot);
-    return isDemoSlotBooked(day, slot) ||
-        _appointments.any(
-          (a) => a.status != BookingStatus.cancelled && a.dateTime == dateTime,
-        );
+  /// Whether [day] has a free slot for [service]; open days count as free
+  /// until their slots are loaded.
+  bool hasFreeSlot(DentalService service, DateTime day) {
+    final groups = slotsFor(service, day);
+    if (groups == null) {
+      return isOpen(day);
+    }
+    return groups.any((g) => g.slots.any((s) => !s.booked));
   }
 
-  bool hasFreeSlot(DateTime day) =>
-      isOpen(day) &&
-      slotGroups.any(
-        (group) => group.slots.any((slot) => !isSlotTaken(day, slot)),
-      );
+  /// The earliest free consultation slot, shown on the home screen.
+  DateTime? get nextAvailable => _nextAvailable;
 
-  DateTime? get nextAvailable {
+  Future<void> _refreshNextAvailable() async {
+    final consultation = dentalServices.first;
+    _nextAvailable = null;
     for (final day in bookingDays) {
       if (!isOpen(day)) {
         continue;
       }
-      for (final group in slotGroups) {
+      final groups = await backend.slots(consultation, day);
+      _slots[(consultation.code, day)] = groups;
+      for (final group in groups) {
         for (final slot in group.slots) {
-          if (!isSlotTaken(day, slot)) {
-            return atTime(day, slot);
+          if (!slot.booked) {
+            _nextAvailable = slot.dateTime;
+            return;
           }
         }
       }
     }
-    return null;
   }
 
-  Appointment book({
+  Future<Appointment> book({
     required DentalService service,
     required VisitType visitType,
-    required DateTime day,
-    required TimeOfDay slot,
+    required SlotOption slot,
     String? concern,
-  }) {
-    if (!isOpen(day) || isSlotTaken(day, slot)) {
-      throw StateError('This slot is no longer available.');
+  }) async {
+    try {
+      return await backend.book(
+        service: service,
+        visitType: visitType,
+        slot: slot,
+        concern: concern,
+      );
+    } finally {
+      await _refreshAfterChange();
     }
-    final appointment = Appointment(
-      bookingId: _newBookingId(),
-      patient: _patient!,
-      doctor: dentist,
-      service: service,
-      visitType: visitType,
-      dateTime: atTime(day, slot),
-      concern: concern,
-    );
-    _appointments.add(appointment);
-    notifyListeners();
-    return appointment;
   }
 
-  void cancel(String bookingId) {
-    final index = _appointments.indexWhere((a) => a.bookingId == bookingId);
-    if (index == -1) {
+  /// Moves [old] to [slot]. A changed service, visit type or concern is booked
+  /// anew and the old booking cancelled.
+  Future<Appointment> reschedule(
+    Appointment old, {
+    required DentalService service,
+    required VisitType visitType,
+    required SlotOption slot,
+    String? concern,
+  }) async {
+    try {
+      if (service.code == old.service.code &&
+          visitType == old.visitType &&
+          (concern == null || concern == old.concern)) {
+        return await backend.reschedule(old, slot);
+      }
+      final appointment = await backend.book(
+        service: service,
+        visitType: visitType,
+        slot: slot,
+        concern: concern,
+      );
+      try {
+        await backend.cancel(old);
+      } catch (_) {
+        await backend.cancel(appointment);
+        rethrow;
+      }
+      return appointment;
+    } finally {
+      await _refreshAfterChange();
+    }
+  }
+
+  Future<void> cancel(String bookingId) async {
+    final appointment = appointmentById(bookingId);
+    if (appointment == null) {
       return;
     }
-    _appointments[index] =
-        _appointments[index].copyWith(status: BookingStatus.cancelled);
-    notifyListeners();
+    try {
+      await backend.cancel(appointment);
+    } finally {
+      await _refreshAfterChange();
+    }
   }
 
-  String _newBookingId() {
-    while (true) {
-      final id = '$bookingIdPrefix-${1000 + _random.nextInt(9000)}';
-      if (_appointments.every((a) => a.bookingId != id)) {
-        return id;
-      }
+  /// A refresh failure must not turn an already-saved change into an error.
+  Future<void> _refreshAfterChange() async {
+    try {
+      await _refresh();
+    } on ClinicApiException {
+      notifyListeners();
     }
+  }
+
+  /// Reloads bookings and slots after anything that changes them.
+  Future<void> _refresh() async {
+    _appointments = await backend.fetchAppointments();
+    _slots.clear();
+    try {
+      await _refreshNextAvailable();
+    } on ClinicApiException {
+      _nextAvailable = null;
+    }
+    notifyListeners();
   }
 }
 

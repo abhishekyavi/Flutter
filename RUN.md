@@ -20,6 +20,13 @@ flutter run -d chrome -t lib/main_drsharma.dart
 
 See `docs/FLAVORS.md` for Android flavors.
 
+### Backend
+
+The app calls the Java backend at `http://localhost:8080`, so start it first
+(`./gradlew bootRun` in `brightsmile-backend`). Sign-up OTP is `123456` locally.
+To run without the backend, add `--dart-define=USE_DEMO_DATA=true`.
+See "Connect to the backend" in `README.md`.
+
 ## Open in the browser
 
 After Flutter reports that the app is ready, open:

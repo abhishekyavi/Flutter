@@ -1,0 +1,146 @@
+import 'dart:math';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../models/appointment.dart';
+import '../models/dental_service.dart';
+import '../models/doctor.dart';
+import '../models/patient.dart';
+import '../utils/formatters.dart';
+import 'clinic_backend.dart';
+import 'demo_data.dart';
+
+/// In-memory clinic used by tests and `--dart-define=USE_DEMO_DATA=true`.
+class DemoClinicBackend implements ClinicBackend {
+  DemoClinicBackend({
+    required this.dentist,
+    required this.bookingIdPrefix,
+    DateTime Function()? clock,
+    Random? random,
+  })  : clock = clock ?? DateTime.now,
+        _random = random ?? Random();
+
+  final Doctor dentist;
+
+  /// Booking IDs look like `<prefix>-1234`.
+  final String bookingIdPrefix;
+  final DateTime Function() clock;
+  final Random _random;
+  final List<Appointment> _appointments = [];
+  Patient? _patient;
+
+  DateTime get _today => dateOnly(clock());
+
+  @override
+  bool get requiresOtp => false;
+
+  @override
+  Future<OtpChallenge> requestOtp(String phone) async =>
+      const OtpChallenge(message: 'Demo mode: no OTP needed.');
+
+  @override
+  Future<void> verifyOtp(String phone, String otp) async {}
+
+  /// Also adds the fictional past visits from demo data.
+  @override
+  Future<void> register(Patient patient) async {
+    _patient = patient;
+    _appointments
+      ..clear()
+      ..addAll([
+        for (final visit in pastVisits)
+          Appointment(
+            bookingId: '$bookingIdPrefix-${visit.bookingNumber}',
+            patient: patient,
+            doctor: dentist,
+            service: dentalServices.firstWhere((s) => s.id == visit.serviceId),
+            visitType: visit.visitType,
+            dateTime: atTime(addDays(_today, -visit.daysAgo), visit.time),
+            concern: visit.concern,
+            status: BookingStatus.completed,
+          ),
+      ]);
+  }
+
+  @override
+  Future<List<Appointment>> fetchAppointments() async => List.of(_appointments);
+
+  /// The practice has one dentist, so any booking blocks the slot.
+  bool _isTaken(DateTime dateTime) =>
+      isDemoSlotBooked(dateOnly(dateTime), TimeOfDay.fromDateTime(dateTime)) ||
+      _appointments.any(
+        (a) => a.status != BookingStatus.cancelled && a.dateTime == dateTime,
+      );
+
+  @override
+  Future<List<SlotGroupView>> slots(DentalService service, DateTime day) async {
+    if (day.weekday == DateTime.sunday) {
+      return const [];
+    }
+    return [
+      for (final group in slotGroups)
+        SlotGroupView(group.label, group.icon, [
+          for (final time in group.slots)
+            SlotOption(
+              dateTime: atTime(day, time),
+              booked: _isTaken(atTime(day, time)),
+            ),
+        ]),
+    ];
+  }
+
+  @override
+  Future<Appointment> book({
+    required DentalService service,
+    required VisitType visitType,
+    required SlotOption slot,
+    String? concern,
+  }) async {
+    if (slot.dateTime.weekday == DateTime.sunday || _isTaken(slot.dateTime)) {
+      throw const ClinicApiException('This slot is no longer available.');
+    }
+    final appointment = Appointment(
+      bookingId: _newBookingId(),
+      patient: _patient!,
+      doctor: dentist,
+      service: service,
+      visitType: visitType,
+      dateTime: slot.dateTime,
+      concern: concern,
+    );
+    _appointments.add(appointment);
+    return appointment;
+  }
+
+  @override
+  Future<void> cancel(Appointment appointment) async {
+    final index =
+        _appointments.indexWhere((a) => a.bookingId == appointment.bookingId);
+    if (index != -1) {
+      _appointments[index] =
+          _appointments[index].copyWith(status: BookingStatus.cancelled);
+    }
+  }
+
+  @override
+  Future<Appointment> reschedule(
+      Appointment appointment, SlotOption slot) async {
+    final moved = await book(
+      service: appointment.service,
+      visitType: appointment.visitType,
+      slot: slot,
+      concern: appointment.concern,
+    );
+    await cancel(appointment);
+    return moved;
+  }
+
+  String _newBookingId() {
+    while (true) {
+      final id = '$bookingIdPrefix-${1000 + _random.nextInt(9000)}';
+      if (_appointments.every((a) => a.bookingId != id)) {
+        return id;
+      }
+    }
+  }
+}
