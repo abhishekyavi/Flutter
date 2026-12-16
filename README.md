@@ -5,6 +5,17 @@ sign-up and appointment booking could look like. **Demo only:** every doctor,
 patient, address and booking is fictional, nothing is sent to a server, and
 all data is lost when the app restarts.
 
+## Screenshots
+
+The same app built for three doctors (see [Run a doctor flavor](#run-a-doctor-flavor)).
+
+| | CareWell Clinic (default) | Sharma Dental Care | Patel Smile Studio |
+|---|---|---|---|
+| **Welcome** | <img src="docs/screenshots/carewell-1-welcome.png" width="220" alt="carewell Welcome"> | <img src="docs/screenshots/dr-sharma-1-welcome.png" width="220" alt="dr-sharma Welcome"> | <img src="docs/screenshots/dr-patel-1-welcome.png" width="220" alt="dr-patel Welcome"> |
+| **Find a doctor** | <img src="docs/screenshots/carewell-2-home.png" width="220" alt="carewell Find a doctor"> | <img src="docs/screenshots/dr-sharma-2-home.png" width="220" alt="dr-sharma Find a doctor"> | <img src="docs/screenshots/dr-patel-2-home.png" width="220" alt="dr-patel Find a doctor"> |
+| **Doctor profile** | <img src="docs/screenshots/carewell-3-doctor.png" width="220" alt="carewell Doctor profile"> | <img src="docs/screenshots/dr-sharma-3-doctor.png" width="220" alt="dr-sharma Doctor profile"> | <img src="docs/screenshots/dr-patel-3-doctor.png" width="220" alt="dr-patel Doctor profile"> |
+| **Confirmation** | <img src="docs/screenshots/carewell-4-confirmation.png" width="220" alt="carewell Confirmation"> | <img src="docs/screenshots/dr-sharma-4-confirmation.png" width="220" alt="dr-sharma Confirmation"> | <img src="docs/screenshots/dr-patel-4-confirmation.png" width="220" alt="dr-patel Confirmation"> |
+
 ## Screens
 
 1. **Welcome** — CareWell Clinic branding, value statement, *Get Started*.
@@ -45,6 +56,7 @@ all data is lost when the app restarts.
 - `lib/state/clinic_store.dart` — registered patient, bookings and slot rules
 - `lib/theme/app_theme.dart` — `AppTheme.fromBranding`, neutral colors and
   spacing
+- `docs/screenshots/` — README screenshots for each doctor flavor
 - `docs/FLAVORS.md` — per-doctor flavors, Android Gradle setup and the
   add-a-doctor checklist
 - `lib/widgets/` — doctor card, slot chip, primary button, section header
