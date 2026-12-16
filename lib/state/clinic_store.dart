@@ -167,12 +167,12 @@ class ClinicStore extends ChangeNotifier {
         concern: concern,
       );
     } finally {
-      await _refresh();
+      await _refreshAfterChange();
     }
   }
 
-  /// Moves [old] to [slot]. A changed service or visit type is booked anew
-  /// and the old booking cancelled.
+  /// Moves [old] to [slot]. A changed service, visit type or concern is booked
+  /// anew and the old booking cancelled.
   Future<Appointment> reschedule(
     Appointment old, {
     required DentalService service,
@@ -181,7 +181,9 @@ class ClinicStore extends ChangeNotifier {
     String? concern,
   }) async {
     try {
-      if (service.code == old.service.code && visitType == old.visitType) {
+      if (service.code == old.service.code &&
+          visitType == old.visitType &&
+          (concern == null || concern == old.concern)) {
         return await backend.reschedule(old, slot);
       }
       final appointment = await backend.book(
@@ -190,10 +192,15 @@ class ClinicStore extends ChangeNotifier {
         slot: slot,
         concern: concern,
       );
-      await backend.cancel(old);
+      try {
+        await backend.cancel(old);
+      } catch (_) {
+        await backend.cancel(appointment);
+        rethrow;
+      }
       return appointment;
     } finally {
-      await _refresh();
+      await _refreshAfterChange();
     }
   }
 
@@ -202,8 +209,20 @@ class ClinicStore extends ChangeNotifier {
     if (appointment == null) {
       return;
     }
-    await backend.cancel(appointment);
-    await _refresh();
+    try {
+      await backend.cancel(appointment);
+    } finally {
+      await _refreshAfterChange();
+    }
+  }
+
+  /// A refresh failure must not turn an already-saved change into an error.
+  Future<void> _refreshAfterChange() async {
+    try {
+      await _refresh();
+    } on ClinicApiException {
+      notifyListeners();
+    }
   }
 
   /// Reloads bookings and slots after anything that changes them.
