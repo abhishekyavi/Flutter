@@ -14,6 +14,7 @@ enum VisitType {
 enum BookingStatus {
   confirmed('Confirmed'),
   completed('Completed'),
+  missed('Missed'),
   cancelled('Cancelled');
 
   const BookingStatus(this.label);

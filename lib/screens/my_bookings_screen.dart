@@ -19,8 +19,28 @@ class MyBookingsScreen extends StatefulWidget {
   State<MyBookingsScreen> createState() => _MyBookingsScreenState();
 }
 
-class _MyBookingsScreenState extends State<MyBookingsScreen> {
+class _MyBookingsScreenState extends State<MyBookingsScreen>
+    with WidgetsBindingObserver {
   _Tab _tab = _Tab.upcoming;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      ClinicScope.of(context).refreshBookings();
+    }
+  }
 
   void _open(Appointment appointment) {
     Navigator.of(context).push(
@@ -63,26 +83,30 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                 ),
               ),
               Expanded(
-                child: bookings.isEmpty
-                    ? _EmptyState(upcoming: _tab == _Tab.upcoming)
-                    : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-                        itemCount: bookings.length,
-                        separatorBuilder: (context, index) =>
-                            const SizedBox(height: 14),
-                        itemBuilder: (context, index) {
-                          final appointment = bookings[index];
-                          final isNext = _tab == _Tab.upcoming && index == 0;
-                          return BookingCard(
-                            appointment: appointment,
-                            highlight: isNext
-                                ? 'Next visit • '
-                                    '${relativeDay(store.today, appointment.dateTime)}'
-                                : null,
-                            onTap: () => _open(appointment),
-                          );
-                        },
-                      ),
+                child: RefreshIndicator(
+                  onRefresh: store.refreshBookings,
+                  child: bookings.isEmpty
+                      ? _EmptyState(upcoming: _tab == _Tab.upcoming)
+                      : ListView.separated(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                          itemCount: bookings.length,
+                          separatorBuilder: (context, index) =>
+                              const SizedBox(height: 14),
+                          itemBuilder: (context, index) {
+                            final appointment = bookings[index];
+                            final isNext = _tab == _Tab.upcoming && index == 0;
+                            return BookingCard(
+                              appointment: appointment,
+                              highlight: isNext
+                                  ? 'Next visit • '
+                                      '${relativeDay(store.today, appointment.dateTime)}'
+                                  : null,
+                              onTap: () => _open(appointment),
+                            );
+                          },
+                        ),
+                ),
               ),
             ],
           ),
@@ -102,6 +126,7 @@ class _EmptyState extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(32, 48, 32, 24),
       child: Column(
         children: [
@@ -127,7 +152,7 @@ class _EmptyState extends StatelessWidget {
           Text(
             upcoming
                 ? 'Book a check-up or treatment and it will show up here.'
-                : 'Your completed and cancelled visits will appear here.',
+                : 'Your completed, missed and cancelled visits will appear here.',
             style: textTheme.bodyMedium,
             textAlign: TextAlign.center,
           ),
