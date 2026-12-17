@@ -129,8 +129,8 @@ class BookingCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      '${service.durationLabel} • from '
-                      '${formatFee(service.price)} • '
+                      '${service.durationLabel} • '
+                      '${service.feeLabel.toLowerCase()} • '
                       '${appointment.visitType.label}',
                       style: textTheme.bodySmall,
                     ),

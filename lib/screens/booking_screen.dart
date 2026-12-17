@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../config/branding_scope.dart';
 import '../data/clinic_backend.dart';
-import '../data/demo_data.dart';
 import '../models/appointment.dart';
 import '../models/dental_service.dart';
 import '../state/clinic_store.dart';
@@ -204,8 +203,8 @@ class _BookingScreenState extends State<BookingScreen> {
                                   style: textTheme.titleMedium,
                                 ),
                                 Text(
-                                  '${_service.durationLabel} • from '
-                                  '${formatFee(_service.price)}',
+                                  '${_service.durationLabel} • '
+                                  '${_service.feeLabel.toLowerCase()}',
                                   style: textTheme.bodySmall,
                                 ),
                               ],
@@ -442,7 +441,7 @@ class _ServicePicker extends StatelessWidget {
                 shrinkWrap: true,
                 padding: const EdgeInsets.only(bottom: 16),
                 children: [
-                  for (final service in dentalServices)
+                  for (final service in BrandingScope.of(context).services)
                     ListTile(
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 20,
@@ -450,8 +449,8 @@ class _ServicePicker extends StatelessWidget {
                       leading: ServiceIcon(service: service, size: 40),
                       title: Text(service.name, style: textTheme.titleSmall),
                       subtitle: Text(
-                        '${service.durationLabel} • from '
-                        '${formatFee(service.price)}',
+                        '${service.durationLabel} • '
+                        '${service.feeLabel.toLowerCase()}',
                         style: textTheme.bodySmall,
                       ),
                       trailing: service.id == selected.id

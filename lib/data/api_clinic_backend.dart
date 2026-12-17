@@ -17,6 +17,7 @@ class ApiClinicBackend implements ClinicBackend {
     required this.baseUrl,
     required this.slug,
     required this.dentist,
+    this.services = dentalServices,
     http.Client? client,
   }) : _client = client ?? http.Client();
 
@@ -25,6 +26,9 @@ class ApiClinicBackend implements ClinicBackend {
 
   /// Shown on bookings; the branding has the full profile (photo, rating).
   final Doctor dentist;
+
+  /// The flavor's treatments, matched to the backend's by code.
+  final List<DentalService> services;
   final http.Client _client;
 
   String? _token;
@@ -195,9 +199,9 @@ class ApiClinicBackend implements ClinicBackend {
       remoteId: json['id'] as String,
       patient: _patient!,
       doctor: dentist,
-      service: dentalServices.firstWhere(
+      service: services.firstWhere(
         (s) => s.code == serviceCode,
-        orElse: () => dentalServices.first,
+        orElse: () => services.first,
       ),
       visitType: json['visitType'] == 'follow_up'
           ? VisitType.followUp

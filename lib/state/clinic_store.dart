@@ -12,12 +12,18 @@ import '../utils/formatters.dart';
 /// Data comes from a [ClinicBackend]: the local Java backend by default, or
 /// the in-memory demo clinic in tests.
 class ClinicStore extends ChangeNotifier {
-  ClinicStore({required this.backend, DateTime Function()? clock})
-      : clock = clock ?? DateTime.now;
+  ClinicStore({
+    required this.backend,
+    this.services = dentalServices,
+    DateTime Function()? clock,
+  }) : clock = clock ?? DateTime.now;
 
   static const int bookingWindowDays = 14;
 
   final ClinicBackend backend;
+
+  /// The clinic's treatments; the first is used for "next available".
+  final List<DentalService> services;
 
   // Injectable so tests can fix "today".
   final DateTime Function() clock;
@@ -134,7 +140,7 @@ class ClinicStore extends ChangeNotifier {
   DateTime? get nextAvailable => _nextAvailable;
 
   Future<void> _refreshNextAvailable() async {
-    final consultation = dentalServices.first;
+    final consultation = services.first;
     _nextAvailable = null;
     for (final day in bookingDays) {
       if (!isOpen(day)) {

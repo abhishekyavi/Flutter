@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../config/branding_scope.dart';
-import '../data/demo_data.dart';
 import '../models/appointment.dart';
 import '../models/dental_service.dart';
 import '../state/clinic_store.dart';
@@ -37,7 +36,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   List<DentalService> get _filteredServices {
     final query = _searchController.text.trim().toLowerCase();
-    return dentalServices.where((service) {
+    return BrandingScope.of(context).services.where((service) {
       final matchesCategory =
           _category == null || service.category == _category;
       final matchesQuery = query.isEmpty ||
@@ -198,7 +197,11 @@ class _HomeScreenState extends State<HomeScreen> {
                         selected: _category == null,
                         onSelected: () => setState(() => _category = null),
                       ),
-                      for (final category in ServiceCategory.values)
+                      for (final category in ServiceCategory.values.where(
+                        (c) => BrandingScope.of(context)
+                            .services
+                            .any((s) => s.category == c),
+                      ))
                         _CategoryChip(
                           label: category.label,
                           selected: _category == category,
@@ -314,11 +317,17 @@ class _DentistCard extends StatelessWidget {
                           const SizedBox(height: 4),
                           Row(
                             children: [
-                              RatingStars(rating: dentist.rating),
-                              const SizedBox(width: 4),
+                              if (dentist.rating case final rating?) ...[
+                                RatingStars(rating: rating),
+                                const SizedBox(width: 4),
+                              ],
                               Flexible(
                                 child: Text(
-                                  '${dentist.rating} • ${dentist.experienceYears} yrs',
+                                  [
+                                    if (dentist.rating case final rating?)
+                                      '$rating',
+                                    '${dentist.experienceYears} yrs',
+                                  ].join(' • '),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(

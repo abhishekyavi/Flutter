@@ -19,6 +19,23 @@ visits and the demo patient are shared by every flavor
 | (default)  | `lib/main.dart`          | `DentistBrandings.brightSmile` | `BS-1234`   | project default           |
 | `drsharma` | `lib/main_drsharma.dart` | `DentistBrandings.drSharma`    | `SD-1234`   | `com.clinicbook.drsharma` |
 | `drpatel`  | `lib/main_drpatel.dart`  | `DentistBrandings.drPatel`     | `PS-1234`   | `com.clinicbook.drpatel`  |
+| `drsunil`  | `lib/main_drsunil.dart`  | `DentistBrandings.faciomax`    | `FM-1234`   | `com.clinicbook.drsunil`  |
+
+Optional per-flavor fields:
+
+- `services`: the flavor's own treatment list (defaults to the shared
+  `dentalServices`). Codes must match the clinic's services on the backend.
+  FacioMax uses `faciomaxServices` (`lib/data/faciomax_services.dart`).
+- `DentalService.consultationOnly`: the price is a consultation fee, so cards
+  show "Consultation ₹500" instead of "From ₹…" and no treatment price.
+- `logoAsset`: a wide logo shown on the welcome screen instead of the tooth
+  mark and clinic name.
+- `Doctor.photoAsset`: the dentist's photo instead of initials.
+- `Doctor.rating`, `reviewCount`, `patientsTreated`: leave null for a real
+  clinic until you have real numbers; they are then hidden. Empty
+  `testimonials` hides "What patients say".
+
+Assets live under `assets/brands/<flavor>/` and are listed in `pubspec.yaml`.
 
 ## How branding reaches the UI
 
@@ -43,6 +60,7 @@ visits and the demo patient are shared by every flavor
 flutter run -t lib/main.dart            # BrightSmile Dental Care (default)
 flutter run -t lib/main_drsharma.dart   # Sharma Dental Care
 flutter run -t lib/main_drpatel.dart    # Patel Smile Studio
+flutter run -t lib/main_drsunil.dart    # FacioMax Dental Clinic
 
 # Chrome / web server
 flutter run -d chrome -t lib/main_drsharma.dart
@@ -82,6 +100,11 @@ android {
             applicationId "com.clinicbook.drpatel"
             resValue "string", "app_name", "Patel Smile Studio"
         }
+        drsunil {
+            dimension "dentist"
+            applicationId "com.clinicbook.drsunil"
+            resValue "string", "app_name", "FacioMax"
+        }
     }
 }
 ```
@@ -104,6 +127,11 @@ android {
             dimension = "dentist"
             applicationId = "com.clinicbook.drpatel"
             resValue("string", "app_name", "Patel Smile Studio")
+        }
+        create("drsunil") {
+            dimension = "dentist"
+            applicationId = "com.clinicbook.drsunil"
+            resValue("string", "app_name", "FacioMax")
         }
     }
 }
@@ -132,6 +160,7 @@ android/app/src/drsharma/res/mipmap-xhdpi/ic_launcher.png
 android/app/src/drsharma/res/mipmap-xxhdpi/ic_launcher.png
 android/app/src/drsharma/res/mipmap-xxxhdpi/ic_launcher.png
 android/app/src/drpatel/res/mipmap-*/ic_launcher.png
+android/app/src/drsunil/res/mipmap-*/ic_launcher.png
 ```
 
 (`flutter_launcher_icons` can generate these per flavor from one source
@@ -144,9 +173,11 @@ Always pass both `--flavor` and the matching `-t` entrypoint:
 ```bash
 flutter run --flavor drsharma -t lib/main_drsharma.dart
 flutter run --flavor drpatel  -t lib/main_drpatel.dart
+flutter run --flavor drsunil  -t lib/main_drsunil.dart
 
 flutter build appbundle --flavor drsharma -t lib/main_drsharma.dart
 flutter build appbundle --flavor drpatel  -t lib/main_drpatel.dart
+flutter build appbundle --flavor drsunil  -t lib/main_drsunil.dart
 
 flutter build apk --flavor drsharma -t lib/main_drsharma.dart
 ```
@@ -164,7 +195,9 @@ Example: Dr. Rao (dentist), tenant ID `dr-rao`, flavor `drrao`.
    `clinicHours`, a unique `bookingIdPrefix`, the `dentist` profile,
    `testimonials` that name that dentist, and `primaryColor`,
    `primaryDarkColor`, `primaryLightColor`, `accentColor`, `mintColor`)
-   and add it to `DentistBrandings.all`.
+   and add it to `DentistBrandings.all`. If the dentist offers their own
+   treatments, set `services` (see FacioMax), and add `logoAsset` /
+   `Doctor.photoAsset` with the files under `assets/brands/<flavor>/`.
 2. **Entrypoint** — create `lib/main_drrao.dart`:
 
    ```dart

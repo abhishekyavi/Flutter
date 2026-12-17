@@ -64,18 +64,22 @@ class DentistProfileScreen extends StatelessWidget {
                           value: '${dentist.experienceYears} yrs',
                           label: 'Experience',
                         ),
-                        const SizedBox(width: 10),
-                        HeaderStat(
-                          icon: Icons.star_rounded,
-                          value: '${dentist.rating}',
-                          label: '${dentist.reviewCount} reviews',
-                        ),
-                        const SizedBox(width: 10),
-                        HeaderStat(
-                          icon: Icons.sentiment_very_satisfied_rounded,
-                          value: dentist.patientsTreated,
-                          label: 'Smiles',
-                        ),
+                        if (dentist.rating case final rating?) ...[
+                          const SizedBox(width: 10),
+                          HeaderStat(
+                            icon: Icons.star_rounded,
+                            value: '$rating',
+                            label: '${dentist.reviewCount ?? 0} reviews',
+                          ),
+                        ],
+                        if (dentist.patientsTreated case final treated?) ...[
+                          const SizedBox(width: 10),
+                          HeaderStat(
+                            icon: Icons.sentiment_very_satisfied_rounded,
+                            value: treated,
+                            label: 'Smiles',
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -210,7 +214,8 @@ class DentistProfileScreen extends StatelessWidget {
                         },
                       ),
                     ),
-                    const SectionHeader(title: 'What patients say'),
+                    if (branding.testimonials.isNotEmpty)
+                      const SectionHeader(title: 'What patients say'),
                     for (final testimonial in branding.testimonials)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
@@ -258,7 +263,9 @@ class DentistProfileScreen extends StatelessWidget {
         label: 'Book a Visit',
         icon: Icons.event_available_rounded,
         onPressed: () => Navigator.of(context).push(
-          fadeSlideRoute(BookingScreen(service: dentalServices.first)),
+          fadeSlideRoute(BookingScreen(
+            service: BrandingScope.of(context).services.first,
+          )),
         ),
       ),
     );
