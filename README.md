@@ -159,9 +159,9 @@ Build-time options (`lib/config/api_config.dart`):
 `localhost` means "this device". Chrome on your computer reaches the backend directly. On a
 real Android phone over USB, run `adb reverse tcp:8080 tcp:8080` once so the phone's
 `localhost:8080` reaches your computer. The Android emulator cannot use `localhost` for your
-computer; run it with `--dart-define=API_BASE_URL=http://10.0.2.2:8080`. Android also blocks
-plain `http://` by default, so add `android:usesCleartextTraffic="true"` to the `<application>`
-tag in `android/app/src/main/AndroidManifest.xml` for local testing.
+computer; run it with `--dart-define=API_BASE_URL=http://10.0.2.2:8080`. Debug builds allow
+plain `http://` (`android/app/src/debug/AndroidManifest.xml`); release builds should point
+`API_BASE_URL` at an `https://` backend.
 
 The profile, dentist photo, testimonials and gallery still come from the flavor's branding;
 bookings, slots and patient details come from the backend.
@@ -187,14 +187,22 @@ width.
 
 ## Run on Android
 
-After installing Flutter, generate the Android project files with:
+`android/` has one product flavor per dentist, so pass the flavor and its entrypoint.
+With a phone on USB and the backend on your computer:
 
 ```bash
-flutter create --platforms=android,web .
+adb reverse tcp:8080 tcp:8080
+flutter run --flavor drsunil -t lib/main_drsunil.dart
 ```
 
-Then connect an Android device or start an emulator and run:
+APK per dentist against a deployed backend (all four install side by side):
 
 ```bash
-flutter run
+flutter build apk --flavor brightsmile -t lib/main.dart          --dart-define=API_BASE_URL=https://api.example.com
+flutter build apk --flavor drsharma    -t lib/main_drsharma.dart --dart-define=API_BASE_URL=https://api.example.com
+flutter build apk --flavor drpatel     -t lib/main_drpatel.dart  --dart-define=API_BASE_URL=https://api.example.com
+flutter build apk --flavor drsunil     -t lib/main_drsunil.dart  --dart-define=API_BASE_URL=https://api.example.com
 ```
+
+The APKs are in `build/app/outputs/flutter-apk/app-<flavor>-release.apk`. See
+[docs/FLAVORS.md](docs/FLAVORS.md) for app IDs, icons and signing.
