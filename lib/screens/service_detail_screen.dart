@@ -64,7 +64,9 @@ class ServiceDetailScreen extends StatelessWidget {
                           const SizedBox(width: 10),
                           _InfoPill(
                             icon: Icons.payments_outlined,
-                            label: 'Visit from',
+                            label: service.consultationOnly
+                                ? 'Consultation'
+                                : 'Visit from',
                             value: formatFee(service.price),
                             color: color,
                           ),
@@ -135,7 +137,11 @@ class ServiceDetailScreen extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              'Final cost is confirmed after your check-up.',
+                              service.consultationOnly
+                                  ? 'Treatment cost is discussed at your '
+                                      'consultation.'
+                                  : 'Final cost is confirmed after your '
+                                      'check-up.',
                               style: textTheme.bodySmall,
                             ),
                           ],

@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../utils/formatters.dart';
+
 enum ServiceCategory {
   general('General', Color(0xFF2B7DE9)),
   cosmetic('Cosmetic', Color(0xFF9B5DE5)),
   orthodontics('Orthodontics', Color(0xFF2EC4B6)),
   surgery('Surgery', Color(0xFFE76F51)),
-  kids('Kids', Color(0xFFF4A261));
+  kids('Kids', Color(0xFFF4A261)),
+  facial('Facial', Color(0xFF5C6BC0));
 
   const ServiceCategory(this.label, this.color);
 
@@ -35,6 +38,7 @@ class DentalService {
     required this.steps,
     required this.faqs,
     this.popular = false,
+    this.consultationOnly = false,
   });
 
   final int id;
@@ -60,6 +64,14 @@ class DentalService {
   final List<String> steps;
   final List<FaqItem> faqs;
   final bool popular;
+
+  /// [price] is a consultation fee, not a treatment price; the treatment cost
+  /// is quoted after the consultation.
+  final bool consultationOnly;
+
+  /// "From ₹1,200", or "Consultation ₹500" when [consultationOnly].
+  String get feeLabel =>
+      '${consultationOnly ? 'Consultation' : 'From'} ${formatFee(price)}';
 
   String get durationLabel => durationMinutes >= 60
       ? '${durationMinutes ~/ 60} hr${durationMinutes % 60 == 0 ? '' : ' ${durationMinutes % 60} min'}'

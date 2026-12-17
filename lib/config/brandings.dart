@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/faciomax_services.dart';
 import '../models/doctor.dart';
 import 'dentist_branding.dart';
 
-// Everything in this file is fictional demo data.
+// brightSmile, drSharma and drPatel are fictional demo data. faciomax is a
+// real clinic; its details come from the clinic.
 
 /// All dentist brandings shipped from this codebase.
 abstract final class DentistBrandings {
@@ -168,5 +170,56 @@ abstract final class DentistBrandings {
     mintColor: Color(0xFFEFE8F8),
   );
 
-  static const all = [brightSmile, drSharma, drPatel];
+  /// FacioMax Dental-Facial Clinic & Research Centre, Madiwala, Bengaluru.
+  /// Patients book a ₹500 consultation for every procedure. No ratings or
+  /// testimonials are shown until the clinic provides real ones.
+  static const faciomax = DentistBranding(
+    tenantId: 'faciomax',
+    clinicName: 'FacioMax Dental Clinic',
+    clinicShortName: 'FacioMax',
+    tagline: 'Dental-Facial Clinic & Research Centre',
+    address: 'Madiwala, Bengaluru',
+    clinicHours: [
+      ('Mon – Sat', '9:00 AM – 8:00 PM'),
+      ('Sunday', 'Closed'),
+    ],
+    bookingIdPrefix: 'FM',
+    dentist: Doctor(
+      name: 'Dr. Sunil Dutt',
+      credentials: 'BDS, MDS (Oral & Maxillofacial Surgery)',
+      specialty: 'Oral & Maxillofacial Surgeon & Implantologist',
+      experienceYears: 25,
+      bio: 'Dr. Sunil Dutt Christopher is an oral and maxillofacial surgeon '
+          'and implantologist. He has been Professor and Head of Oral and '
+          'Maxillofacial Surgery at several dental colleges, and Professor and '
+          'Head of Implantology at the College of Dental Sciences, Davangere. '
+          'At FacioMax he treats everything from single-tooth implants and '
+          'smile makeovers to jaw surgery, facial fractures and oral cancer.',
+      qualifications: [
+        'Professor & HOD, Oral & Maxillofacial Surgery, Naqui Imam Dental '
+            'College (2009 – 2012)',
+        'Professor & HOD, Oral & Maxillofacial Surgery, Rungta Dental '
+            'College, Bhilai',
+        'Professor & HOD, Oral & Maxillofacial Surgery, Rama Dental College, '
+            'Kanpur',
+        'Professor & Head, Implantology, College of Dental Sciences, '
+            'Davangere',
+        'Professor & HOD, CODS Academy of Implantology and Research, '
+            'Davangere',
+      ],
+      languages: ['English', 'Hindi', 'Kannada'],
+      photoAsset: 'assets/brands/faciomax/dr_sunil.jpg',
+    ),
+    testimonials: [],
+    services: faciomaxServices,
+    logoAsset: 'assets/brands/faciomax/logo.png',
+    // Teal and green from the FacioMax logo.
+    primaryColor: Color(0xFF1F9E98),
+    primaryDarkColor: Color(0xFF13706B),
+    primaryLightColor: Color(0xFF5FCDC6),
+    accentColor: Color(0xFF3F7D45),
+    mintColor: Color(0xFFE2F4F3),
+  );
+
+  static const all = [brightSmile, drSharma, drPatel, faciomax];
 }

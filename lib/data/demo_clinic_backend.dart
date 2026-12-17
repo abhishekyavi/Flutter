@@ -15,6 +15,7 @@ class DemoClinicBackend implements ClinicBackend {
   DemoClinicBackend({
     required this.dentist,
     required this.bookingIdPrefix,
+    this.services = dentalServices,
     DateTime Function()? clock,
     Random? random,
   })  : clock = clock ?? DateTime.now,
@@ -24,6 +25,9 @@ class DemoClinicBackend implements ClinicBackend {
 
   /// Booking IDs look like `<prefix>-1234`.
   final String bookingIdPrefix;
+
+  /// The clinic's treatments; demo past visits fall back to the first one.
+  final List<DentalService> services;
   final DateTime Function() clock;
   final Random _random;
   final List<Appointment> _appointments = [];
@@ -53,7 +57,10 @@ class DemoClinicBackend implements ClinicBackend {
             bookingId: '$bookingIdPrefix-${visit.bookingNumber}',
             patient: patient,
             doctor: dentist,
-            service: dentalServices.firstWhere((s) => s.id == visit.serviceId),
+            service: services.firstWhere(
+              (s) => s.id == visit.serviceId,
+              orElse: () => services.first,
+            ),
             visitType: visit.visitType,
             dateTime: atTime(addDays(_today, -visit.daysAgo), visit.time),
             concern: visit.concern,

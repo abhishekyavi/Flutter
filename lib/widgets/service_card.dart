@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/dental_service.dart';
 import '../theme/app_theme.dart';
-import '../utils/formatters.dart';
 import 'service_icon.dart';
 
 class ServiceCard extends StatelessWidget {
@@ -49,23 +48,37 @@ class ServiceCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 8),
-                      Row(
+                      // Keeps the fee on the right; it wraps below when the
+                      // text is large instead of squeezing.
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        runSpacing: 4,
                         children: [
-                          const Icon(
-                            Icons.schedule_rounded,
-                            size: 14,
-                            color: AppColors.textSecondary,
+                          Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 8,
+                            runSpacing: 4,
+                            children: [
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.schedule_rounded,
+                                    size: 14,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(service.durationLabel,
+                                      style: textTheme.bodySmall),
+                                ],
+                              ),
+                              if (service.popular) const PopularTag(),
+                            ],
                           ),
-                          const SizedBox(width: 4),
-                          Text(service.durationLabel,
-                              style: textTheme.bodySmall),
-                          if (service.popular) ...[
-                            const SizedBox(width: 8),
-                            const PopularTag(),
-                          ],
-                          const Spacer(),
                           Text(
-                            'From ${formatFee(service.price)}',
+                            service.feeLabel,
                             style: textTheme.titleSmall?.copyWith(
                               color: Theme.of(context).colorScheme.primary,
                               fontWeight: FontWeight.w700,
