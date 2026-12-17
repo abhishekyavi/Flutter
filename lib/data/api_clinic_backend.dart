@@ -208,11 +208,7 @@ class ApiClinicBackend implements ClinicBackend {
           : VisitType.firstVisit,
       dateTime: wallClock(json['startsAt'] as String),
       concern: json['concern'] as String?,
-      status: switch (json['status']) {
-        'completed' => BookingStatus.completed,
-        'cancelled' || 'no_show' => BookingStatus.cancelled,
-        _ => BookingStatus.confirmed,
-      },
+      status: bookingStatusFromApi(json['status'] as String?),
     );
   }
 
@@ -272,6 +268,14 @@ class ApiClinicBackend implements ClinicBackend {
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}'
       '-${d.day.toString().padLeft(2, '0')}';
 }
+
+/// Maps a backend appointment status string to the patient-facing [BookingStatus].
+BookingStatus bookingStatusFromApi(String? status) => switch (status) {
+      'completed' => BookingStatus.completed,
+      'cancelled' => BookingStatus.cancelled,
+      'no_show' => BookingStatus.missed,
+      'checked_in' || 'in_chair' || _ => BookingStatus.confirmed,
+    };
 
 /// The clinic's local time from `2026-12-16T10:00:00+05:30`, ignoring the
 /// offset, so times show as the clinic sees them on any device.
