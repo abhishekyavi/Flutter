@@ -125,11 +125,12 @@ class _EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    return SingleChildScrollView(
+    return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(32, 48, 32, 24),
-      child: Column(
-        children: [
+      children: [
+        Column(
+          children: [
           Container(
             padding: const EdgeInsets.all(28),
             decoration: BoxDecoration(
@@ -164,7 +165,8 @@ class _EmptyState extends StatelessWidget {
                 Navigator.of(context).popUntil((route) => route.isFirst),
           ),
         ],
-      ),
+        ),
+      ],
     );
   }
 }
