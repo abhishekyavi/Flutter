@@ -170,7 +170,23 @@ class _PastNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final cancelled = status == BookingStatus.cancelled;
+    final (icon, text) = switch (status) {
+      BookingStatus.cancelled => (
+          Icons.event_busy_outlined,
+          'This booking was cancelled. You can book a new visit '
+              'from the Home screen.',
+        ),
+      BookingStatus.missed => (
+          Icons.person_off_outlined,
+          'This appointment was missed. You can book a new visit '
+              'from the Home screen.',
+        ),
+      _ => (
+          Icons.task_alt_rounded,
+          'Visit completed. Your next check-up is due about '
+              '6 months after this visit.',
+        ),
+    };
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
@@ -179,18 +195,11 @@ class _PastNote extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(
-            cancelled ? Icons.event_busy_outlined : Icons.task_alt_rounded,
-            color: colorScheme.primary,
-          ),
+          Icon(icon, color: colorScheme.primary),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              cancelled
-                  ? 'This booking was cancelled. You can book a new visit '
-                      'from the Home screen.'
-                  : 'Visit completed. Your next check-up is due about '
-                      '6 months after this visit.',
+              text,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: AppColors.textPrimary,
                   ),

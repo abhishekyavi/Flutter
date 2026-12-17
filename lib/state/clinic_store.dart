@@ -222,6 +222,16 @@ class ClinicStore extends ChangeNotifier {
     }
   }
 
+  /// Reloads bookings from the backend (e.g. pull-to-refresh or app resume).
+  Future<void> refreshBookings() async {
+    try {
+      _appointments = await backend.fetchAppointments();
+      notifyListeners();
+    } on ClinicApiException {
+      // Keep the previously loaded list if a background refresh fails.
+    }
+  }
+
   /// A refresh failure must not turn an already-saved change into an error.
   Future<void> _refreshAfterChange() async {
     try {

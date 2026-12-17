@@ -339,7 +339,7 @@ class _DashPainter extends CustomPainter {
   bool shouldRepaint(_DashPainter oldDelegate) => false;
 }
 
-/// Confirmed / Completed / Cancelled pill.
+/// Confirmed / Completed / Missed / Cancelled pill.
 class StatusChip extends StatelessWidget {
   const StatusChip({super.key, required this.status});
 
@@ -351,6 +351,7 @@ class StatusChip extends StatelessWidget {
     final color = switch (status) {
       BookingStatus.confirmed => AppColors.success,
       BookingStatus.completed => colorScheme.primary,
+      BookingStatus.missed => colorScheme.error,
       BookingStatus.cancelled => colorScheme.secondary,
     };
     return Container(
