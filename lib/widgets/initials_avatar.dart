@@ -65,12 +65,29 @@ class DoctorAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final avatar = InitialsAvatar(
-      initials: doctor.initials,
-      color: Theme.of(context).colorScheme.primary,
-      size: size,
-      borderColor: borderColor,
-    );
+    final photo = doctor.photoAsset;
+    final Widget avatar = photo == null
+        ? InitialsAvatar(
+            initials: doctor.initials,
+            color: Theme.of(context).colorScheme.primary,
+            size: size,
+            borderColor: borderColor,
+          )
+        : Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white,
+              image: DecorationImage(
+                image: AssetImage(photo),
+                fit: BoxFit.cover,
+              ),
+              border: borderColor == null
+                  ? null
+                  : Border.all(color: borderColor!, width: size * 0.04),
+            ),
+          );
     // The Material keeps text styled while the Hero flies in the overlay.
     return hero
         ? Hero(

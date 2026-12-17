@@ -42,6 +42,7 @@ class ClinicApp extends StatefulWidget {
 class _ClinicAppState extends State<ClinicApp> {
   late final ClinicStore _store = ClinicStore(
     backend: widget.backend ?? _defaultBackend(),
+    services: widget.branding.services,
     clock: widget.clock,
   );
 
@@ -51,6 +52,7 @@ class _ClinicAppState extends State<ClinicApp> {
       return DemoClinicBackend(
         dentist: branding.dentist,
         bookingIdPrefix: branding.bookingIdPrefix,
+        services: branding.services,
         clock: widget.clock,
       );
     }
@@ -58,6 +60,7 @@ class _ClinicAppState extends State<ClinicApp> {
       baseUrl: ApiConfig.baseUrl,
       slug: branding.tenantId,
       dentist: branding.dentist,
+      services: branding.services,
     );
   }
 

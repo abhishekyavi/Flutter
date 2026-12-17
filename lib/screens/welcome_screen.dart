@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../config/branding_scope.dart';
 import '../theme/app_theme.dart';
 import '../widgets/fade_slide_route.dart';
+import '../widgets/initials_avatar.dart';
 import '../widgets/responsive_center.dart';
 import '../widgets/tooth_icon.dart';
 import 'create_account_screen.dart';
@@ -121,6 +122,23 @@ class _Logo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final branding = BrandingScope.of(context);
+    if (branding.logoAsset case final logo?) {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Image.asset(
+            logo,
+            height: 44,
+            semanticLabel: '${branding.clinicName}, ${branding.tagline}',
+          ),
+        ),
+      );
+    }
     return Row(
       children: [
         Container(
@@ -198,26 +216,38 @@ class _HeroIllustration extends StatelessWidget {
               ],
             ),
             alignment: Alignment.center,
-            child: ToothIcon(size: 72, color: colorScheme.primary),
+            child: dentist.photoAsset == null
+                ? ToothIcon(size: 72, color: colorScheme.primary)
+                : DoctorAvatar(
+                    doctor: dentist,
+                    size: 140,
+                    borderColor: Colors.white,
+                  ),
           ),
           Positioned(
             top: 18,
             left: 0,
             child: _FloatingBadge(
-              icon: Icons.star_rounded,
-              iconColor: AppColors.star,
-              label: '${dentist.rating} rating',
+              icon: dentist.rating == null
+                  ? Icons.workspace_premium_outlined
+                  : Icons.star_rounded,
+              iconColor:
+                  dentist.rating == null ? colorScheme.primary : AppColors.star,
+              label: dentist.rating == null
+                  ? '${dentist.experienceYears}+ yrs experience'
+                  : '${dentist.rating} rating',
             ),
           ),
-          Positioned(
-            bottom: 18,
-            right: 0,
-            child: _FloatingBadge(
-              icon: Icons.sentiment_very_satisfied_rounded,
-              iconColor: colorScheme.primary,
-              label: '${dentist.patientsTreated} happy smiles',
+          if (dentist.patientsTreated case final treated?)
+            Positioned(
+              bottom: 18,
+              right: 0,
+              child: _FloatingBadge(
+                icon: Icons.sentiment_very_satisfied_rounded,
+                iconColor: colorScheme.primary,
+                label: '$treated happy smiles',
+              ),
             ),
-          ),
         ],
       ),
     );

@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/dental_service.dart';
 import '../theme/app_theme.dart';
-import '../utils/formatters.dart';
 import 'service_icon.dart';
 
 class ServiceCard extends StatelessWidget {
@@ -63,12 +62,18 @@ class ServiceCard extends StatelessWidget {
                             const SizedBox(width: 8),
                             const PopularTag(),
                           ],
-                          const Spacer(),
-                          Text(
-                            'From ${formatFee(service.price)}',
-                            style: textTheme.titleSmall?.copyWith(
-                              color: Theme.of(context).colorScheme.primary,
-                              fontWeight: FontWeight.w700,
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerRight,
+                              child: Text(
+                                service.feeLabel,
+                                style: textTheme.titleSmall?.copyWith(
+                                  color: Theme.of(context).colorScheme.primary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                             ),
                           ),
                         ],

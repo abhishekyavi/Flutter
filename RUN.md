@@ -15,6 +15,7 @@ Add `-t` with the flavor's entrypoint (default is BrightSmile, `lib/main.dart`):
 ```bash
 flutter run -d web-server --web-hostname 0.0.0.0 --web-port 34381 -t lib/main_drsharma.dart   # Sharma Dental Care
 flutter run -d web-server --web-hostname 0.0.0.0 --web-port 34381 -t lib/main_drpatel.dart    # Patel Smile Studio
+flutter run -d web-server --web-hostname 0.0.0.0 --web-port 34381 -t lib/main_drsunil.dart    # FacioMax Dental Clinic (Dr. Sunil Dutt)
 flutter run -d chrome -t lib/main_drsharma.dart
 ```
 

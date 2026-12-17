@@ -62,7 +62,9 @@ data is lost when the app restarts.
 
 One codebase builds a separately branded patient app for each dentist. Each
 flavor has its own clinic name, tagline, address, hours, dentist profile,
-testimonials, booking ID prefix and colors; services and slots are shared.
+testimonials, booking ID prefix and colors. Services are shared unless a
+flavor lists its own (FacioMax shows only Dr. Sunil's procedures, each booked
+as a ₹500 consultation with no treatment prices). Slots are shared.
 See [docs/FLAVORS.md](docs/FLAVORS.md) for the Android Gradle setup and the
 "add a new dentist" checklist.
 
@@ -70,6 +72,7 @@ See [docs/FLAVORS.md](docs/FLAVORS.md) for the Android Gradle setup and the
 flutter run -d chrome -t lib/main.dart            # BrightSmile Dental Care (default)
 flutter run -d chrome -t lib/main_drsharma.dart   # Sharma Dental Care
 flutter run -d chrome -t lib/main_drpatel.dart    # Patel Smile Studio
+flutter run -d chrome -t lib/main_drsunil.dart    # FacioMax Dental Clinic (Dr. Sunil Dutt)
 ```
 
 | Flavor | Welcome | Home | Dentist profile | Confirmation |
@@ -77,6 +80,7 @@ flutter run -d chrome -t lib/main_drpatel.dart    # Patel Smile Studio
 | BrightSmile Dental Care<br>`lib/main.dart` | ![Welcome](docs/screenshots/flavor_brightsmile_welcome.png) | ![Home](docs/screenshots/flavor_brightsmile_home.png) | ![Dentist profile](docs/screenshots/flavor_brightsmile_profile.png) | ![Confirmation](docs/screenshots/flavor_brightsmile_confirmation.png) |
 | Sharma Dental Care<br>`lib/main_drsharma.dart` | ![Welcome](docs/screenshots/flavor_dr_sharma_welcome.png) | ![Home](docs/screenshots/flavor_dr_sharma_home.png) | ![Dentist profile](docs/screenshots/flavor_dr_sharma_profile.png) | ![Confirmation](docs/screenshots/flavor_dr_sharma_confirmation.png) |
 | Patel Smile Studio<br>`lib/main_drpatel.dart` | ![Welcome](docs/screenshots/flavor_dr_patel_welcome.png) | ![Home](docs/screenshots/flavor_dr_patel_home.png) | ![Dentist profile](docs/screenshots/flavor_dr_patel_profile.png) | ![Confirmation](docs/screenshots/flavor_dr_patel_confirmation.png) |
+| FacioMax Dental Clinic<br>`lib/main_drsunil.dart` | ![Welcome](docs/screenshots/flavor_faciomax_welcome.png) | ![Home](docs/screenshots/flavor_faciomax_home.png) | ![Dentist profile](docs/screenshots/flavor_faciomax_profile.png) | ![Confirmation](docs/screenshots/flavor_faciomax_confirmation.png) |
 
 ## 1-minute demo script
 
@@ -143,6 +147,7 @@ Each flavor's `tenantId` is its clinic slug on the backend, so it only sees its 
 | `lib/main.dart` | `brightsmile` | `BS-####` |
 | `lib/main_drsharma.dart` | `dr-sharma` | `SD-####` |
 | `lib/main_drpatel.dart` | `dr-patel` | `PS-####` |
+| `lib/main_drsunil.dart` | `faciomax` | `FM-####` |
 
 Build-time options (`lib/config/api_config.dart`):
 

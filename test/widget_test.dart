@@ -29,6 +29,7 @@ Future<void> _pumpApp(
       backend: DemoClinicBackend(
         dentist: branding.dentist,
         bookingIdPrefix: branding.bookingIdPrefix,
+        services: branding.services,
         clock: () => _now,
       ),
     ),
@@ -481,8 +482,12 @@ void main() {
         expect(scheme.secondary, branding.accentColor);
         expect(scheme.primaryContainer, branding.mintColor);
 
-        expect(find.text(branding.clinicName), findsOneWidget);
-        expect(find.text(branding.tagline), findsOneWidget);
+        if (branding.logoAsset case final logo?) {
+          expect(find.image(AssetImage(logo)), findsOneWidget);
+        } else {
+          expect(find.text(branding.clinicName), findsOneWidget);
+          expect(find.text(branding.tagline), findsOneWidget);
+        }
 
         await _createDemoAccount(tester);
         expect(find.text(branding.dentist.name), findsOneWidget);
@@ -490,11 +495,15 @@ void main() {
         await _tap(tester, find.text('View profile'));
         expect(find.text(branding.dentist.name), findsOneWidget);
         expect(find.text(branding.dentist.credentials), findsOneWidget);
-        expect(find.text(branding.testimonials.first.text), findsOneWidget);
+        if (branding.testimonials.isEmpty) {
+          expect(find.text('What patients say'), findsNothing);
+        } else {
+          expect(find.text(branding.testimonials.first.text), findsOneWidget);
+        }
         await tester.pageBack();
         await tester.pumpAndSettle();
 
-        await _book(tester, cleaning, freeSlot);
+        await _book(tester, branding.services[1], freeSlot);
         expect(find.text('Appointment Confirmed!'), findsOneWidget);
         expect(find.text(branding.address), findsOneWidget);
         expect(
@@ -520,6 +529,72 @@ void main() {
         });
       }
     }
+  });
+
+  group('FacioMax', () {
+    const faciomax = DentistBrandings.faciomax;
+
+    testWidgets('lists only its procedures, each as a ₹500 consultation',
+        (tester) async {
+      await _pumpApp(tester, branding: faciomax);
+      await _createDemoAccount(tester);
+
+      for (final service in faciomax.services) {
+        await tester.ensureVisible(_serviceCard(service));
+        expect(_serviceCard(service), findsOneWidget);
+      }
+      expect(find.text('Consultation ₹500'), findsNWidgets(9));
+      expect(find.textContaining('From ₹'), findsNothing);
+      expect(find.text('Teeth Cleaning'), findsNothing);
+      expect(find.widgetWithText(ChoiceChip, 'Kids'), findsNothing);
+      expect(find.widgetWithText(ChoiceChip, 'Facial'), findsOneWidget);
+
+      final implants = faciomax.services.first;
+      await _tap(tester, _serviceCard(implants));
+      expect(find.text(implants.description), findsOneWidget);
+      expect(find.text('Consultation fee ₹500'), findsOneWidget);
+      expect(
+        find.text('Treatment cost is discussed at your consultation.'),
+        findsOneWidget,
+      );
+
+      await _tap(tester, find.text('Book this service'));
+      expect(find.text('30 min • consultation ₹500'), findsOneWidget);
+      await _tap(tester, find.text('Change'));
+      for (final service in faciomax.services) {
+        expect(find.widgetWithText(ListTile, service.name), findsOneWidget);
+      }
+      expect(find.widgetWithText(ListTile, 'Teeth Cleaning'), findsNothing);
+      await _tap(tester, find.widgetWithText(ListTile, 'Rhinoplasty'));
+      await _tap(tester, find.text(_slotLabel(freeSlot)));
+      await _tap(tester, find.text('Confirm Booking'));
+      expect(find.text('Appointment Confirmed!'), findsOneWidget);
+      expect(find.text('Rhinoplasty'), findsWidgets);
+      expect(find.text('Fee'), findsOneWidget);
+      expect(find.text('₹500'), findsOneWidget);
+    });
+
+    testWidgets('shows Dr. Sunil\'s photo and no made-up ratings',
+        (tester) async {
+      await _pumpApp(tester, branding: faciomax);
+      final photo = AssetImage(faciomax.dentist.photoAsset!);
+      expect(find.text('${faciomax.dentist.experienceYears}+ yrs experience'),
+          findsOneWidget);
+      expect(find.textContaining('rating'), findsNothing);
+
+      await _createDemoAccount(tester);
+      await _tap(tester, find.text('View profile'));
+      expect(
+        find.byWidgetPredicate((w) =>
+            w is Container &&
+            (w.decoration as BoxDecoration?)?.image?.image == photo),
+        findsWidgets,
+      );
+      expect(find.textContaining('reviews'), findsNothing);
+      for (final line in faciomax.dentist.qualifications) {
+        expect(find.text(line), findsOneWidget);
+      }
+    });
   });
 
   group('Layout', () {

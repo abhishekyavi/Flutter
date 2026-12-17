@@ -102,7 +102,9 @@ class BookingTicket extends StatelessWidget {
                       flex: 2,
                       child: _InfoTile(
                         icon: Icons.payments_outlined,
-                        label: 'Price from',
+                        label: appointment.service.consultationOnly
+                            ? 'Fee'
+                            : 'Price from',
                         value: formatFee(appointment.service.price),
                       ),
                     ),
