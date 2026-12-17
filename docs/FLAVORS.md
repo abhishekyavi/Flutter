@@ -16,7 +16,7 @@ visits and the demo patient are shared by every flavor
 
 | Flavor     | Entrypoint               | Branding                       | Booking IDs | Android `applicationId`   |
 | ---------- | ------------------------ | ------------------------------ | ----------- | ------------------------- |
-| (default)  | `lib/main.dart`          | `DentistBrandings.brightSmile` | `BS-1234`   | project default           |
+| `brightsmile` | `lib/main.dart`        | `DentistBrandings.brightSmile` | `BS-1234`   | `com.clinicbook.brightsmile` |
 | `drsharma` | `lib/main_drsharma.dart` | `DentistBrandings.drSharma`    | `SD-1234`   | `com.clinicbook.drsharma` |
 | `drpatel`  | `lib/main_drpatel.dart`  | `DentistBrandings.drPatel`     | `PS-1234`   | `com.clinicbook.drpatel`  |
 | `drsunil`  | `lib/main_drsunil.dart`  | `DentistBrandings.faciomax`    | `FM-1234`   | `com.clinicbook.drsunil`  |
@@ -68,123 +68,61 @@ flutter run -d chrome -t lib/main_drpatel.dart
 flutter build web -t lib/main_drpatel.dart
 ```
 
-Without platform folders, `-t` alone selects the branding. The Gradle
-flavors below are needed only for separate installable Android apps (own
-package ID, app name and icon).
+On web, `-t` alone selects the branding. On Android, also pass the matching
+`--flavor` (below).
 
 ## Android product flavors
 
-The repo has no `android/` folder yet. Generate it first:
+`android/` has one Gradle product flavor per dentist
+(`android/app/build.gradle.kts`, dimension `"dentist"`):
 
-```bash
-flutter create --platforms=android .
-```
+| Flavor        | `applicationId`              | App name on the phone |
+| ------------- | ---------------------------- | --------------------- |
+| `brightsmile` | `com.clinicbook.brightsmile` | BrightSmile Dental    |
+| `drsharma`    | `com.clinicbook.drsharma`    | Sharma Dental Care    |
+| `drpatel`     | `com.clinicbook.drpatel`     | Patel Smile Studio    |
+| `drsunil`     | `com.clinicbook.drsunil`     | FacioMax              |
 
-Then add this inside the `android { ... }` block of
-`android/app/build.gradle`:
+Each flavor sets `resValue("string", "app_name", ...)`, which
+`android/app/src/main/AndroidManifest.xml` uses as `android:label`. Each has
+its own launcher icon in `android/app/src/<flavor>/res/mipmap-*/ic_launcher.png`
+(Gradle merges `src/<flavor>/res` over `src/main/res`). Because the
+applicationIds differ, all four apps install side by side on one phone.
 
-```groovy
-android {
-    // ...existing config...
-
-    flavorDimensions "dentist"
-
-    productFlavors {
-        drsharma {
-            dimension "dentist"
-            applicationId "com.clinicbook.drsharma"
-            resValue "string", "app_name", "Sharma Dental Care"
-        }
-        drpatel {
-            dimension "dentist"
-            applicationId "com.clinicbook.drpatel"
-            resValue "string", "app_name", "Patel Smile Studio"
-        }
-        drsunil {
-            dimension "dentist"
-            applicationId "com.clinicbook.drsunil"
-            resValue "string", "app_name", "FacioMax"
-        }
-    }
-}
-```
-
-If the generated file is `android/app/build.gradle.kts` (Kotlin DSL), use:
-
-```kotlin
-android {
-    // ...existing config...
-
-    flavorDimensions += "dentist"
-
-    productFlavors {
-        create("drsharma") {
-            dimension = "dentist"
-            applicationId = "com.clinicbook.drsharma"
-            resValue("string", "app_name", "Sharma Dental Care")
-        }
-        create("drpatel") {
-            dimension = "dentist"
-            applicationId = "com.clinicbook.drpatel"
-            resValue("string", "app_name", "Patel Smile Studio")
-        }
-        create("drsunil") {
-            dimension = "dentist"
-            applicationId = "com.clinicbook.drsunil"
-            resValue("string", "app_name", "FacioMax")
-        }
-    }
-}
-```
-
-### Per-flavor app name
-
-In `android/app/src/main/AndroidManifest.xml`, change the hard-coded label
-so it uses the `app_name` resource that each flavor defines:
-
-```xml
-<application
-    android:label="@string/app_name"
-    ...>
-```
-
-### Per-flavor launcher icons
-
-Gradle merges `src/<flavor>/res` over `src/main/res`, so put each dentist's
-icons in a flavor source set with the same file names as the defaults:
-
-```
-android/app/src/drsharma/res/mipmap-mdpi/ic_launcher.png
-android/app/src/drsharma/res/mipmap-hdpi/ic_launcher.png
-android/app/src/drsharma/res/mipmap-xhdpi/ic_launcher.png
-android/app/src/drsharma/res/mipmap-xxhdpi/ic_launcher.png
-android/app/src/drsharma/res/mipmap-xxxhdpi/ic_launcher.png
-android/app/src/drpatel/res/mipmap-*/ic_launcher.png
-android/app/src/drsunil/res/mipmap-*/ic_launcher.png
-```
-
-(`flutter_launcher_icons` can generate these per flavor from one source
-image if you prefer.)
+The main manifest declares the `INTERNET` permission so release APKs can
+reach the backend (debug builds get it from `src/debug` anyway).
 
 ### Run and build Android flavors
 
-Always pass both `--flavor` and the matching `-t` entrypoint:
+Always pass both `--flavor` and the matching `-t` entrypoint, plus the
+backend URL:
 
 ```bash
-flutter run --flavor drsharma -t lib/main_drsharma.dart
-flutter run --flavor drpatel  -t lib/main_drpatel.dart
-flutter run --flavor drsunil  -t lib/main_drsunil.dart
+# Debug run on a USB phone against the backend on your laptop
+adb reverse tcp:8080 tcp:8080
+flutter run --flavor drsunil -t lib/main_drsunil.dart
 
-flutter build appbundle --flavor drsharma -t lib/main_drsharma.dart
-flutter build appbundle --flavor drpatel  -t lib/main_drpatel.dart
-flutter build appbundle --flavor drsunil  -t lib/main_drsunil.dart
+# APKs against a deployed backend
+flutter build apk --flavor brightsmile -t lib/main.dart          --dart-define=API_BASE_URL=https://api.example.com
+flutter build apk --flavor drsharma    -t lib/main_drsharma.dart --dart-define=API_BASE_URL=https://api.example.com
+flutter build apk --flavor drpatel     -t lib/main_drpatel.dart  --dart-define=API_BASE_URL=https://api.example.com
+flutter build apk --flavor drsunil     -t lib/main_drsunil.dart  --dart-define=API_BASE_URL=https://api.example.com
+# -> build/app/outputs/flutter-apk/app-<flavor>-release.apk
 
-flutter build apk --flavor drsharma -t lib/main_drsharma.dart
+# Play Store
+flutter build appbundle --flavor drsunil -t lib/main_drsunil.dart --dart-define=API_BASE_URL=https://api.example.com
 ```
 
-Once product flavors exist, Android builds need `--flavor`; plain
-`flutter run` without it fails. Add a default flavor (e.g. `brightsmile`) if you
-want one.
+- Android builds need `--flavor`; plain `flutter run` on Android fails
+  ("specify a flavor"). Web (`-d chrome`) needs no flavor.
+- A wrong `--flavor`/`-t` pair builds one dentist's branding under another's
+  app name and ID, so keep them matched.
+- Without `API_BASE_URL` the app calls `http://localhost:8080`; on a phone
+  that only works with `adb reverse` over USB. The Android emulator uses
+  `--dart-define=API_BASE_URL=http://10.0.2.2:8080`.
+- Release builds are signed with the debug key (fine for sideloading test
+  APKs). Add your own keystore in `android/key.properties` before uploading
+  to the Play Store; keystores are git-ignored.
 
 ## Checklist: add a new dentist
 
@@ -211,9 +149,10 @@ Example: Dr. Rao (dentist), tenant ID `dr-rao`, flavor `drrao`.
    }
    ```
 
-3. **Gradle flavor** — add a `drrao` entry under `productFlavors` with
-   `applicationId "com.clinicbook.drrao"` and
-   `resValue "string", "app_name", "<Clinic name>"`.
+3. **Gradle flavor** — add a `create("drrao")` entry under `productFlavors`
+   in `android/app/build.gradle.kts` with
+   `applicationId = "com.clinicbook.drrao"` and
+   `resValue("string", "app_name", "<Clinic name>")`.
 4. **Icons** — add launcher icons under
    `android/app/src/drrao/res/mipmap-*/ic_launcher.png`.
 5. **Check** — `flutter run -t lib/main_drrao.dart`, then

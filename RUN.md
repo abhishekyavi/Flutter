@@ -19,7 +19,8 @@ flutter run -d web-server --web-hostname 0.0.0.0 --web-port 34381 -t lib/main_dr
 flutter run -d chrome -t lib/main_drsharma.dart
 ```
 
-See `docs/FLAVORS.md` for Android flavors.
+On Android, also pass the flavor: `flutter run --flavor drsunil -t lib/main_drsunil.dart`
+(flavors: `brightsmile`, `drsharma`, `drpatel`, `drsunil`). See `docs/FLAVORS.md`.
 
 ### Backend
 
